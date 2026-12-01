@@ -64,7 +64,7 @@ const exemplo = () => ({pais: 'Brasil', cores: FLAG.Brasil.slice(), nome: '', it
   {id: 5, t: 'arvore', x: 5, y: 15, w: 1, h: 1}, {id: 6, t: 'flores', x: 4, y: 14, w: 1, h: 1}], paths: [[2, 1], [1, 3]], next: 7});
 const primeiraVez = !store.get(KEY, null);
 let G = store.get(KEY, null) || exemplo();
-let undo = [], redo = [], tool = 'sel', selId = null, camA = null, drag = null, aba = 'peca';
+let undo = [], redo = [], tool = 'sel', selId = null, selCam = null, camA = null, drag = null, aba = 'peca';
 const cores = () => G.cores || FLAG[G.pais] || FLAG.Brasil;
 const nm = o => o.nome || KIND[o.t].n;
 const ctr = o => ({x: o.x + o.w / 2, y: o.y + o.h / 2});
@@ -384,7 +384,6 @@ function cidade() {
   S.add(box(XM + 2 * E, H, E, muro, XM / 2, 0, -YM - E / 2), box(E, H, YM, muro, -E / 2, 0, -YM / 2), box(E, H, YM, muro, XM + E / 2, 0, -YM / 2));
   [[XM / 2, E / 2, XM + 2 * E, E], [XM / 2, -YM - E / 2, XM + 2 * E, E]].forEach(([x, z, w, d], i) => { if (i === 0) { S.add(box(porta[0] + E, .08, E + .06, topo, (porta[0] - E) / 2, H, E / 2), box(XM - porta[1] + E, .08, E + .06, topo, (porta[1] + XM + E) / 2, H, E / 2)); } else S.add(box(w, .08, d + .06, topo, x, H, z)); });
   S.add(box(E + .06, .08, YM, topo, -E / 2, H, -YM / 2), box(E + .06, .08, YM, topo, XM + E / 2, H, -YM / 2));
-  [porta[0], porta[1]].forEach(x => S.add(box(.5, 1.3, .5, mat('#b8a888'), x, 0, E / 2), box(.6, .1, .6, topo, x, 1.3, E / 2)));
   // calçada e rua em volta
   const cal = mat('#d6d2c8'), rua = mat('#4a4f55'), faixa = mat('#f2f2f2');
   const anel = (m, d0, d1, y) => { const w = XM + 2 * d1, d = YM + 2 * d1, e = d1 - d0;
@@ -396,7 +395,7 @@ function cidade() {
   // árvores da calçada
   const copa = mat('#3d8f4a', {flatShading: true}), tronco = mat('#7a4e2d');
   const arv = (x, z) => { S.add(cil(.06, .08, .5, tronco, x, 0, z, 6)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 0), copa); c.position.set(x, .85, z); c.castShadow = true; S.add(c); };
-  for (let x = -1; x <= XM + 1; x += 3) { arv(x, .9); arv(x, -YM - .9); }
+  for (let x = -1; x <= XM + 1; x += 3) { if (x < porta[0] - 1 || x > porta[1] + 1) arv(x, .9); arv(x, -YM - .9); }
   for (let z = -YM; z <= 0; z += 3) { arv(-.9, z); arv(XM + .9, z); }
   // prédios
   janelasCidade = [];
@@ -464,6 +463,35 @@ function desenhar() {
   if (R) desenhar3D();
   paineis();
 }
+/* portão de entrada (na frente do parque, com o nome do parque) */
+function placaTexto(txt, fundo, cor) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = fundo; x.fillRect(0, 0, 1024, 128); x.strokeStyle = '#e0a91b'; x.lineWidth = 10; x.strokeRect(5, 5, 1014, 118);
+  let fs = 72; x.font = `700 ${fs}px "Barlow Condensed", Barlow, sans-serif`; while (x.measureText(txt).width > 940 && fs > 30) { fs -= 4; x.font = `700 ${fs}px "Barlow Condensed", Barlow, sans-serif`; }
+  x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 512, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function portal(cc, noite) {
+  const p0 = XM / 2 - 2, p1 = XM / 2 + 2, z = .15, H = 2.5, g = new THREE.Group();
+  const pedra = mat('#f3efe6'), ouro = mat('#d9a520', {metalness: .5, roughness: .35});
+  [p0 - .2, p1 + .2].forEach(x => {
+    g.add(box(.9, .2, .9, mat('#cfc6b4'), x, 0, z), box(.7, H, .7, pedra, x, .2, z), box(.86, .14, .86, ouro, x, H + .2, z));
+    g.add(box(.5, 1.3, .03, mat(cc[0]), x, .75, z + .37), box(.5, .3, .035, mat(cc[1]), x, 1.3, z + .37));
+    const luz = new THREE.Mesh(new THREE.SphereGeometry(.17, 14, 10), new THREE.MeshStandardMaterial({color: '#fff3c4', emissive: '#ffd25a', emissiveIntensity: noite ? 2.4 : .5})); luz.position.set(x, H + .5, z); g.add(luz);
+    if (noite) { const pl = new THREE.PointLight('#ffd98a', 5, 6, 1.6); pl.position.set(x, H + .4, z + .6); g.add(pl); }
+  });
+  const larg = p1 - p0 + 1.3;
+  g.add(box(larg, .55, .5, mat('#c43d2b'), XM / 2, H - .1, z), box(larg + .1, .08, .56, ouro, XM / 2, H + .45, z), box(larg + .1, .08, .56, ouro, XM / 2, H - .15, z));
+  const tex = placaTexto((G.nome || 'Parque Olímpico').toUpperCase(), '#c43d2b', '#ffffff');
+  const placa = new THREE.Mesh(new THREE.PlaneGeometry(larg - .3, (larg - .3) / 8), new THREE.MeshBasicMaterial({map: tex})); placa.position.set(XM / 2, H + .175, z + .26); g.add(placa);
+  const cores = ['#0085c7', '#222222', '#df0024', '#f4c300', '#009f3d'], r = .17;
+  [[-2.2, 0], [0, 0], [2.2, 0], [-1.1, -1], [1.1, -1]].forEach(([x, y], i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .03, 8, 28), mat(cores[i], {metalness: .3, roughness: .4})); t.position.set(XM / 2 + x * r, H + .9 + y * r, z + (i % 2) * .03); g.add(t); });
+  g.add(box(.08, .35, .08, ouro, XM / 2, H + .45, z));
+  const piso = new THREE.Mesh(new THREE.BoxGeometry(p1 - p0, .03, 1.4), mat('#e8dcc2')); piso.position.set(XM / 2, .015, .85); piso.receiveShadow = true; g.add(piso);
+  for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(p1 - p0, .035, .06), mat('#cdbf9f')); f.position.set(XM / 2, .02, .3 + k * .37); g.add(f); }
+  g.traverse(m => { if (m.isMesh && m !== placa) m.castShadow = true; });
+  raiz.add(g);
+}
 function desenhar3D() {
   const cc = cores(), noite = $('oNoite').checked, eixos = $('oEixos').checked, med = $('oMed').checked, nomes = $('oNomes').checked;
   limpar(raiz); S.remove(raiz); raiz = new THREE.Group(); S.add(raiz); chamas = []; luzesPoste = 0;
@@ -479,13 +507,14 @@ function desenhar3D() {
     const sx = textoSprite('x', {alt: .6, fundo: '#16181b', cor: '#fff'}); sx.position.set(XM + 1.2, .05, .85); raiz.add(sx);
     const sy = textoSprite('y', {alt: .6, fundo: '#16181b', cor: '#fff'}); sy.position.set(-.9, .05, -YM - 1); raiz.add(sy);
   }
+  portal(cc, noite);
   // caminhos
-  G.paths.forEach(([a, b]) => {
+  G.paths.forEach(([a, b], i) => {
     const A = G.items.find(o => o.id === a), B = G.items.find(o => o.id === b); if (!A || !B) return;
     const p = ctr(A), q = ctr(B), L = Math.hypot(q.x - p.x, q.y - p.y); if (L < .01) return;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(L, .04, .6), mat('#e6d8b8'));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(L, .04, .6), i === selCam ? new THREE.MeshBasicMaterial({color: '#e0a91b'}) : mat('#e6d8b8')); m.userData.cam = i;
     m.position.set((p.x + q.x) / 2, .03, -(p.y + q.y) / 2); m.rotation.y = Math.atan2(q.y - p.y, q.x - p.x); m.receiveShadow = true; raiz.add(m);
-    const l = new THREE.Mesh(new THREE.BoxGeometry(L, .045, .05), mat('#b9a37a')); l.position.copy(m.position); l.rotation.copy(m.rotation); raiz.add(l);
+    const l = new THREE.Mesh(new THREE.BoxGeometry(L, .045, .05), mat('#b9a37a')); l.position.copy(m.position); l.rotation.copy(m.rotation); l.userData.cam = i; raiz.add(l);
     if (med) { const s = textoSprite(f(dist(p, q), 1) + ' m', {fundo: 'rgba(22,24,27,.85)', cor: '#fff', alt: .8}); s.position.set((p.x + q.x) / 2, 1.1, -(p.y + q.y) / 2); raiz.add(s); }
   });
   // peças
@@ -512,6 +541,11 @@ function pecaEm(e) {
   for (const h of hits) { const id = h.object.userData.id; if (id !== undefined) { const o = G.items.find(p => p.id === id); if (o) return o; } }
   return null;
 }
+function caminhoEm(e) {
+  raio(e); const hits = ray.intersectObjects(raiz.children, true);
+  for (const h of hits) { if (h.object.userData.id !== undefined) return null; if (h.object.userData.cam !== undefined) return h.object.userData.cam; }
+  return null;
+}
 
 /* cursores: mãozinha (Mover), ruazinha (Caminho) e martelinho (construir) */
 const svgCur = (svg, x, y, alt) => `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${x} ${y}, ${alt}`;
@@ -533,7 +567,7 @@ function ligarEventos() {
     }
     if (hit && tool === 'sel') { selId = hit.id; drag = {id: hit.id, dx: cx - hit.x, dy: cy - hit.y, moved: false, antes: JSON.stringify(G)}; el.setPointerCapture(e.pointerId); cursor(); mostrarAba('peca'); desenhar(); return; }
     const dentro = cx >= 0 && cy >= 0 && cx <= XM && cy <= YM;
-    if (tool === 'sel') { if (selId !== null) { selId = null; desenhar(); } return; }
+    if (tool === 'sel') { const ci = caminhoEm(e); if (ci !== null) { selId = null; selCam = ci; mostrarAba('peca'); desenhar(); msg('Caminho selecionado. Para apagar, use o botão no painel ou a tecla Delete.'); return; } if (selId !== null || selCam !== null) { selId = null; selCam = null; desenhar(); } return; }
     if (!dentro) return;
     const k = KIND[tool], o = {id: G.next, t: tool, x: Math.floor(cx - (k.w - 1) / 2), y: Math.floor(cy - (k.h - 1) / 2), w: k.w, h: k.h};
     o.x = Math.max(0, Math.min(XM - o.w, o.x)); o.y = Math.max(0, Math.min(YM - o.h, o.y));
@@ -642,9 +676,18 @@ function titulo() {
 }
 function painelPeca() {
   const o = G.items.find(p => p.id === selId), el = $('p-peca');
+  if (!o && selCam !== null) {
+    const c = caminhos().find(k => k.i === selCam);
+    if (!c) { selCam = null; } else {
+      el.innerHTML = `<h3>Caminho</h3><p><b>${esc(nm(c.A))} → ${esc(nm(c.B))}</b></p>
+        <table><tbody><tr><td>De → até</td><td class="n">(${f(c.p.x)}; ${f(c.p.y)}) → (${f(c.q.x)}; ${f(c.q.y)})</td></tr><tr><td>Distância</td><td class="n">${f(c.d, 1)} m</td></tr><tr><td>Ponto médio</td><td class="n">(${f(c.med.x)}; ${f(c.med.y)})</td></tr><tr><td>Equação da reta</td><td class="n">${c.eq.txt}</td></tr></tbody></table>
+        <div class="linha"><button id="pDelCam" class="pri">Apagar caminho</button></div>`;
+      $('pDelCam').onclick = remover; return;
+    }
+  }
   if (!o) {
     const ar = G.items.filter(p => isA(p.t)), area = ar.reduce((t, p) => t + p.w * p.h * M * M, 0), tot = XM * YM * M * M;
-    el.innerHTML = `<h3>Como jogar</h3><p class="nota">Escolha uma peça à esquerda e toque no mapa para colocar. Toque numa peça para mudar o tamanho, girar, dar um nome ou remover. Arraste para mudar de lugar. Use <b>Caminho</b> para ligar duas peças.</p>
+    el.innerHTML = `<h3>Como jogar</h3><p class="nota">Escolha uma peça à esquerda e toque no mapa para colocar. Toque numa peça para mudar o tamanho, girar, dar um nome ou remover. Arraste para mudar de lugar. Use <b>Caminho</b> para ligar duas peças. Para apagar um caminho, toque nele com a mãozinha.</p>
       <table><tbody><tr><td>Área do parque</td><td class="n">${f(XM * M)} m × ${f(YM * M)} m = ${f(tot)} m²</td></tr>
       <tr><td>Área das arenas</td><td class="n">${f(area)} m² (${f(100 * area / tot, 1)}%)</td></tr>
       <tr><td>Arenas</td><td class="n">${ar.length}</td></tr><tr><td>Decorações</td><td class="n">${G.items.length - ar.length}</td></tr>
@@ -688,8 +731,9 @@ function redesenharDepois() {
   tRed = setTimeout(() => { const a = document.activeElement && document.activeElement.id, pos = a === 'pNome' ? $('pNome').selectionStart : null; desenhar(); if (a === 'pNome') { const i = $('pNome'); i.focus(); i.setSelectionRange(pos, pos); } }, 250);
 }
 function remover() {
+  if (selCam !== null && G.paths[selCam]) { marcar(); G.paths.splice(selCam, 1); selCam = null; salvar(); desenhar(); msg('Caminho apagado.'); return; }
   const o = G.items.find(p => p.id === selId); if (!o) return;
-  marcar(); G.items = G.items.filter(p => p.id !== o.id); G.paths = G.paths.filter(([a, b]) => a !== o.id && b !== o.id); selId = null; salvar(); desenhar();
+  marcar(); G.items = G.items.filter(p => p.id !== o.id); G.paths = G.paths.filter(([a, b]) => a !== o.id && b !== o.id); selId = null; selCam = null; salvar(); desenhar();
 }
 function painelCam() {
   const cs = caminhos(), rel = relacoes(cs), el = $('p-cam');
@@ -702,7 +746,7 @@ function painelCam() {
     `</div><p><b>Total de caminhos:</b> ${f(tot, 1)} m</p>` +
     (rel.par.length ? `<p>${rel.par.map(([a, b]) => `<span class="tag">Paralelos</span>${esc(nm(a.A))}→${esc(nm(a.B))} e ${esc(nm(b.A))}→${esc(nm(b.B))}`).join('<br>')}</p>` : '') +
     (rel.per.length ? `<p>${rel.per.map(([a, b]) => `<span class="tag">Perpendiculares</span>${esc(nm(a.A))}→${esc(nm(a.B))} e ${esc(nm(b.A))}→${esc(nm(b.B))}`).join('<br>')}</p>` : '');
-  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { marcar(); G.paths.splice(+b.dataset.rm, 1); salvar(); desenhar(); });
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { marcar(); G.paths.splice(+b.dataset.rm, 1); selCam = null; salvar(); desenhar(); });
 }
 function painelDes() {
   const ds = desafios(), ok = ds.filter(d => d[0]).length;
@@ -730,8 +774,8 @@ function apresResumo() {
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea') return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? refazer() : desfazer(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && (selId !== null || selCam !== null)) { e.preventDefault(); remover(); return; }
   const o = G.items.find(p => p.id === selId); if (!o) return;
-  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remover(); return; }
   const mv = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
   if (mv) { e.preventDefault(); const t = {...o, x: o.x + mv[0], y: o.y + mv[1]}; if (t.x < 0 || t.y < 0 || t.x + t.w > XM || t.y + t.h > YM || overl(t, o.id)) return; marcar(); Object.assign(o, t); salvar(); desenhar(); }
 });
@@ -742,8 +786,8 @@ $('palD').addEventListener('click', e => { const b = e.target.closest('[data-t]'
 $('tSel').onclick = () => setTool('sel');
 $('tCam').onclick = () => setTool('cam');
 $('oEixos').onchange = desenhar; $('oMed').onchange = desenhar; $('oNomes').onchange = desenhar; $('oNoite').onchange = desenhar;
-function desfazer() { if (!undo.length) return; redo.push(JSON.stringify(G)); G = JSON.parse(undo.pop()); selId = null; salvar(); sincronizar(); desenhar(); }
-function refazer() { if (!redo.length) return; undo.push(JSON.stringify(G)); G = JSON.parse(redo.pop()); selId = null; salvar(); sincronizar(); desenhar(); }
+function desfazer() { if (!undo.length) return; redo.push(JSON.stringify(G)); G = JSON.parse(undo.pop()); selId = null; selCam = null; salvar(); sincronizar(); desenhar(); }
+function refazer() { if (!redo.length) return; undo.push(JSON.stringify(G)); G = JSON.parse(redo.pop()); selId = null; selCam = null; salvar(); sincronizar(); desenhar(); }
 $('bUndo').onclick = desfazer; $('bRedo').onclick = refazer;
 function mostrarAba(a, alternar) {
   const g = $('gaveta');
@@ -761,7 +805,8 @@ function sincronizar() {
 }
 $('pais').oninput = () => { G.pais = $('pais').value.slice(0, 30); const k = FLAG[G.pais.trim()]; if (k) { G.cores = k.slice(); iconesDepois(); } sincronizar(); salvar(); desenhar(); };
 $('cor1').oninput = $('cor2').oninput = () => { G.cores = [$('cor1').value, $('cor2').value]; salvar(); paleta(); desenhar(); iconesDepois(); };
-$('nome').oninput = () => { G.nome = $('nome').value.slice(0, 40); salvar(); titulo(); };
+$('nome').oninput = () => { G.nome = $('nome').value.slice(0, 40); salvar(); titulo(); clearTimeout(tNome); tNome = setTimeout(desenhar, 400); };
+let tNome = null;
 
 /* ---------------- código do parque ---------------- */
 const b64e = s => { const by = new TextEncoder().encode(s); let bin = ''; by.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
@@ -804,7 +849,7 @@ function dialogo(modo) {
     $('dlgTxt').value = ''; $('dlgTxt').readOnly = false; $('dlgFile').hidden = false;
     $('dlgA').textContent = 'Abrir parque'; $('dlgB').hidden = true;
     $('dlgA').onclick = () => {
-      try { const n = lerCodigo($('dlgTxt').value); marcar(); G = n; selId = null; camA = null; salvar(); sincronizar(); desenhar(); d.close(); msg('Parque aberto' + (G.nome ? ': ' + G.nome : '') + '.'); }
+      try { const n = lerCodigo($('dlgTxt').value); marcar(); G = n; selId = null; selCam = null; camA = null; salvar(); sincronizar(); desenhar(); d.close(); msg('Parque aberto' + (G.nome ? ': ' + G.nome : '') + '.'); }
       catch (e) { $('dlgMsg').textContent = 'Código inválido. Confira se copiou o código inteiro.'; }
     };
   }
@@ -824,7 +869,7 @@ function resumoTexto() {
 $('bApres').onclick = async () => {
   const on = !document.body.classList.contains('apres');
   document.body.classList.toggle('apres', on); $('bApres').textContent = on ? 'Sair' : 'Apresentar';
-  selId = null; camA = null;
+  selId = null; selCam = null; camA = null;
   try { if (on && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); else if (!on && document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
   desenhar();
 };
