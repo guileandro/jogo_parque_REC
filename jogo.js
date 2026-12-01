@@ -62,6 +62,7 @@ const exemplo = () => ({pais: 'Brasil', cores: FLAG.Brasil.slice(), nome: '', it
   {id: 1, t: 'estadio', x: 12, y: 8, w: 6, h: 5}, {id: 2, t: 'vila', x: 2, y: 2, w: 5, h: 4},
   {id: 3, t: 'piscina', x: 22, y: 14, w: 5, h: 3}, {id: 4, t: 'arvore', x: 3, y: 15, w: 1, h: 1},
   {id: 5, t: 'arvore', x: 5, y: 15, w: 1, h: 1}, {id: 6, t: 'flores', x: 4, y: 14, w: 1, h: 1}], paths: [[2, 1], [1, 3]], next: 7});
+const primeiraVez = !store.get(KEY, null);
 let G = store.get(KEY, null) || exemplo();
 let undo = [], redo = [], tool = 'sel', selId = null, camA = null, drag = null, aba = 'peca';
 const cores = () => G.cores || FLAG[G.pais] || FLAG.Brasil;
@@ -98,7 +99,7 @@ function setTool(t) {
 const cena = $('cena');
 let luzesPoste = 0;
 let R = null, S, CAM, ORTO, ray, chao, raiz, chamas = [], luzesNoite = [], luzSol, luzCeu;
-const cam = {az: 0, pol: 0.72, dist: 40.5, alvo: {x: XM / 2, z: -YM / 2 + .8}, topo: false};
+const cam = {az: 0, pol: 0.7, dist: 38.5, alvo: {x: XM / 2, z: -YM / 2 + .8}, topo: false};
 const ALT = {estadio: 1, piscina: .35, ginasio: 2.2, quadra: .2, vila: 2.6, arenaX: 1.2, futebol: .3, velodromo: 1, tenis: .4, praia: .7, skate: .7, arco: .8, imprensa: 2.6, estac: .5};
 const mats = {};
 const mat = (cor, extra = {}) => { const k = cor + JSON.stringify(extra); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial({color: cor, roughness: .85, ...extra})); };
@@ -356,7 +357,7 @@ function construirCena() {
   S.add(luzSol, luzSol.target);
   // terreno
   const fora = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat('#b7bbb6')); fora.rotation.x = -Math.PI / 2; fora.position.set(XM / 2, -.02, -YM / 2); fora.receiveShadow = true; S.add(fora);
-  chao = new THREE.Mesh(new THREE.PlaneGeometry(XM, YM), mat('#c3e6ad')); chao.rotation.x = -Math.PI / 2; chao.position.set(XM / 2, 0, -YM / 2); chao.receiveShadow = true; S.add(chao);
+  chao = new THREE.Mesh(new THREE.PlaneGeometry(XM, YM), mat('#a6d98b')); chao.rotation.x = -Math.PI / 2; chao.position.set(XM / 2, 0, -YM / 2); chao.receiveShadow = true; S.add(chao);
   const pts = [];
   for (let i = 0; i <= XM; i++) pts.push(i, .005, 0, i, .005, -YM);
   for (let j = 0; j <= YM; j++) pts.push(0, .005, -j, XM, .005, -j);
@@ -627,7 +628,7 @@ function paineis() {
 }
 function titulo() {
   $('titulo').textContent = G.nome || 'Parque Olímpico';
-  $('subtitulo').textContent = (G.pais ? G.pais + ' · ' : '') + 'Cada quadradinho tem 10 m × 10 m.';
+  $('titulo').title = (G.nome || 'Parque Olímpico') + (G.pais ? ' – ' + G.pais : '') + ' · cada quadradinho tem 10 m × 10 m';
 }
 function painelPeca() {
   const o = G.items.find(p => p.id === selId), el = $('p-peca');
@@ -734,12 +735,15 @@ $('oEixos').onchange = desenhar; $('oMed').onchange = desenhar; $('oNomes').onch
 function desfazer() { if (!undo.length) return; redo.push(JSON.stringify(G)); G = JSON.parse(undo.pop()); selId = null; salvar(); sincronizar(); desenhar(); }
 function refazer() { if (!redo.length) return; undo.push(JSON.stringify(G)); G = JSON.parse(redo.pop()); selId = null; salvar(); sincronizar(); desenhar(); }
 $('bUndo').onclick = desfazer; $('bRedo').onclick = refazer;
-function mostrarAba(a) {
-  aba = a;
-  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === a));
+function mostrarAba(a, alternar) {
+  const g = $('gaveta');
+  if (alternar && aba === a && !g.hidden) { g.hidden = true; marcarMenu(null); return; }
+  aba = a; g.hidden = false; marcarMenu(a);
   ['peca', 'cam', 'des', 'orc'].forEach(n => $('p-' + n).hidden = n !== a);
 }
-document.querySelector('.abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) mostrarAba(b.dataset.aba); });
+function marcarMenu(a) { document.querySelectorAll('.menu [data-aba]').forEach(b => { b.classList.toggle('on', b.dataset.aba === a); b.setAttribute('aria-selected', b.dataset.aba === a); }); }
+$('fecharGaveta').onclick = () => { $('gaveta').hidden = true; marcarMenu(null); };
+document.querySelector('.menu').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) mostrarAba(b.dataset.aba, true); });
 
 function sincronizar() {
   $('pais').value = G.pais || ''; $('nome').value = G.nome || '';
@@ -809,12 +813,12 @@ function resumoTexto() {
 /* ---------------- modo apresentação ---------------- */
 $('bApres').onclick = async () => {
   const on = !document.body.classList.contains('apres');
-  document.body.classList.toggle('apres', on); $('bApres').textContent = on ? 'Sair da apresentação' : 'Modo apresentação';
+  document.body.classList.toggle('apres', on); $('bApres').textContent = on ? 'Sair' : 'Apresentar';
   selId = null; camA = null;
   try { if (on && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); else if (!on && document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
   desenhar();
 };
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('apres')) { document.body.classList.remove('apres'); $('bApres').textContent = 'Modo apresentação'; desenhar(); } });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('apres')) { document.body.classList.remove('apres'); $('bApres').textContent = 'Apresentar'; desenhar(); } });
 
-sincronizar(); if (iniciar3D()) { ligarEventos(); gerarIcones(); } desenhar();
+sincronizar(); if (iniciar3D()) { ligarEventos(); gerarIcones(); } desenhar(); if (primeiraVez) mostrarAba('peca');
 })();

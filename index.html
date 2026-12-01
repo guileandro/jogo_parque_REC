@@ -11,22 +11,25 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <h1 id="titulo">Parque Olímpico</h1>
-    <p id="subtitulo">Monte o Parque do seu país em 3D. Cada quadradinho tem 10 m × 10 m.</p>
-  </div>
+  <h1 id="titulo" title="Parque Olímpico">Parque Olímpico</h1>
   <div class="config">
-    <label>País <input type="text" id="pais" list="paises" maxlength="30" placeholder="Escreva o país"></label>
+    <input type="text" id="pais" list="paises" maxlength="30" placeholder="País" aria-label="País-sede">
     <datalist id="paises"><option value="Brasil"><option value="Japão"><option value="França"><option value="Estados Unidos"><option value="Austrália"><option value="Itália"><option value="Alemanha"><option value="China"></datalist>
-    <label>Cores <input type="color" id="cor1" aria-label="Cor 1 da bandeira"><input type="color" id="cor2" aria-label="Cor 2 da bandeira"></label>
-    <label>Nome do parque <input type="text" id="nome" maxlength="40" placeholder="ex.: Parque Sakura"></label>
+    <input type="color" id="cor1" aria-label="Cor 1 da bandeira" title="Cor 1 da bandeira"><input type="color" id="cor2" aria-label="Cor 2 da bandeira" title="Cor 2 da bandeira">
+    <input type="text" id="nome" maxlength="40" placeholder="Nome do parque" aria-label="Nome do parque">
   </div>
+  <nav class="menu" role="tablist" aria-label="Painéis">
+    <button role="tab" data-aba="peca">Peça</button>
+    <button role="tab" data-aba="cam">Caminhos</button>
+    <button role="tab" data-aba="des">Desafios</button>
+    <button role="tab" data-aba="orc">Orçamento</button>
+  </nav>
   <div class="acoes">
-    <button id="bUndo" title="Desfazer">↶ Desfazer</button>
-    <button id="bRedo" title="Refazer">↷ Refazer</button>
-    <button id="bSalvar" class="pri">Salvar código</button>
-    <button id="bAbrir">Abrir código</button>
-    <button id="bApres">Modo apresentação</button>
+    <button id="bUndo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
+    <button id="bRedo" title="Refazer" aria-label="Refazer">↷</button>
+    <button id="bSalvar" class="pri">Salvar</button>
+    <button id="bAbrir">Abrir</button>
+    <button id="bApres">Apresentar</button>
   </div>
 </header>
 
@@ -38,11 +41,6 @@
     </div>
     <div class="pecas" id="palA" role="tabpanel"></div>
     <div class="pecas" id="palD" role="tabpanel" hidden></div>
-    <h2>Ferramentas</h2>
-    <div class="pecas">
-      <button class="peca on" id="tSel"><span class="ic">✋</span>Mover</button>
-      <button class="peca" id="tCam"><span class="ic">〰</span>Caminho</button>
-    </div>
     <div class="opts">
       <label><input type="checkbox" id="oEixos" checked> Eixos e coordenadas</label>
       <label><input type="checkbox" id="oMed" checked> Medidas dos caminhos</label>
@@ -54,24 +52,22 @@
   <section class="centro">
     <div class="quadro" id="quadro">
       <div id="cena" role="img" aria-label="Parque Olímpico em 3D"></div>
+      <div class="ferr" role="toolbar" aria-label="Ferramentas">
+        <button id="tSel" class="on" title="Mover e selecionar peças" aria-label="Mover">✋</button>
+        <button id="tCam" title="Ligar duas peças com um caminho" aria-label="Caminho">〰</button>
+      </div>
+      <aside class="gaveta card" id="gaveta" hidden>
+        <button class="fechar" id="fecharGaveta" aria-label="Fechar painel">✕</button>
+        <div class="painel" id="p-peca"></div>
+        <div class="painel" id="p-cam" hidden></div>
+        <div class="painel" id="p-des" hidden></div>
+        <div class="painel" id="p-orc" hidden></div>
+      </aside>
       <div id="carregando" class="carregando">Carregando o parque em 3D…</div>
+      <div class="status"><span id="coord"></span><span id="msg" role="status"></span></div>
     </div>
-    <div class="status"><span id="coord">Passe o mouse ou o dedo no gramado para ver as coordenadas.</span><span id="msg" role="status"></span></div>
     <div class="resumo-apres" id="resApres"></div>
   </section>
-
-  <aside class="lado">
-    <div class="abas" role="tablist">
-      <button role="tab" data-aba="peca" class="on">Peça</button>
-      <button role="tab" data-aba="cam">Caminhos</button>
-      <button role="tab" data-aba="des">Desafios</button>
-      <button role="tab" data-aba="orc">Orçamento</button>
-    </div>
-    <div class="card painel" id="p-peca"></div>
-    <div class="card painel" id="p-cam" hidden></div>
-    <div class="card painel" id="p-des" hidden></div>
-    <div class="card painel" id="p-orc" hidden></div>
-  </aside>
 </main>
 
 <dialog id="dlg">

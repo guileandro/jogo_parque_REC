@@ -23,23 +23,22 @@ input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--line
 .nota{font-size:13px;color:var(--soft);margin:4px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 
-/* topo */
-.top{background:var(--red);color:#fff;padding:14px max(2vw,14px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
-  background-image:repeating-linear-gradient(0deg,transparent 0 30px,rgba(255,255,255,.18) 30px 32px)}
-.top h1{font-size:clamp(28px,3.4vw,40px)}
-.top p{margin:2px 0 0;color:#ffe3dc;font-size:14px}
-.brand{flex:1 1 260px}
-.config{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.config label{display:flex;align-items:center;gap:6px;font-weight:600}
-.config input[type=text]{width:170px}
-.acoes{display:flex;flex-wrap:wrap;gap:6px}
-.acoes button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
-.acoes button.pri{background:#fff;color:var(--red);border-color:#fff}
+/* topo compacto */
+.top{background:var(--red);color:#fff;padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:52px}
+.top h1{font-size:24px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.config{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.config input[type=text]{width:140px;min-height:36px;padding:4px 8px;font-size:15px}
+.config input[type=color]{width:36px;height:36px;margin:0}
+.menu{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.menu button,.acoes button{min-height:36px;padding:4px 12px;font-size:15px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.menu button.on{background:#fff;color:var(--red);border-color:#fff}
+.acoes{display:flex;flex-wrap:wrap;gap:4px}
+.acoes button.pri{background:#ffe08a;color:#16181b;border-color:#ffe08a}
+#bUndo,#bRedo{min-width:40px;padding:4px 0;font-size:18px}
 
 /* layout */
-.jogo{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:14px;padding:14px max(2vw,14px);align-items:start}
-@media(max-width:1180px){.jogo{grid-template-columns:190px minmax(0,1fr)}.lado{grid-column:1/-1}}
-@media(max-width:720px){.jogo{grid-template-columns:minmax(0,1fr)}}
+.jogo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:10px;padding:10px;align-items:start}
+@media(max-width:720px){.jogo{grid-template-columns:minmax(0,1fr)}.centro{order:-1}.menu{margin-left:0}}
 
 /* paleta */
 .paleta h2{font-size:20px;margin:6px 0 8px}
@@ -111,7 +110,6 @@ body.apres .resumo-apres{display:grid;grid-template-columns:repeat(auto-fit,minm
 .camT{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .camT button{min-height:32px;padding:2px 10px}
 .cam td{padding:4px 2px}
-@media(max-width:720px){.centro{order:-1}}
 body.apres #cena{height:calc(100vh - 220px)}
 @media(max-width:720px){#cena{height:340px}.cam-ctrl{max-width:100%;left:8px;right:8px;top:auto;bottom:8px;justify-content:center}.cam-ctrl button{min-height:36px;font-size:14px;padding:2px 8px}}
 .peca img{width:48px;height:48px;display:block}
@@ -119,3 +117,25 @@ body.apres #cena{height:calc(100vh - 220px)}
 .pal-abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px;background:var(--line);padding:4px;border-radius:12px}
 .pal-abas button{min-height:40px;padding:4px 2px;border:0;background:transparent;font-size:14px}
 .pal-abas button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+/* paleta rolável ao lado do mapa */
+.paleta{max-height:calc(100vh - 82px);overflow:auto;position:sticky;top:10px;padding:10px}
+@media(max-width:720px){.paleta{max-height:none;position:static}}
+/* mapa grande */
+#cena{height:calc(100vh - 82px);min-height:420px}
+@media(max-width:720px){#cena{height:62vh;min-height:340px}}
+/* ferramentas no canto do mapa */
+.ferr{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.ferr button{width:50px;height:50px;min-height:0;padding:0;font-size:24px;border-radius:12px;background:rgba(255,255,255,.95);color:#16181b;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.ferr button.on{background:var(--gold);border-color:var(--gold)}
+/* painel que abre sobre o mapa */
+.gaveta{position:absolute;right:10px;top:10px;bottom:46px;width:min(360px,calc(100% - 80px));overflow:auto;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px}
+.gaveta .fechar{position:sticky;top:0;float:right;min-height:34px;min-width:34px;padding:0;margin:-4px -4px 0 6px;z-index:1}
+/* status sobre o mapa */
+.quadro .status{position:absolute;left:70px;right:10px;bottom:8px;margin:0;pointer-events:none;justify-content:flex-start}
+.quadro .status span{background:rgba(255,255,255,.88);color:#16181b;padding:3px 10px;border-radius:999px;font-size:13px}
+.quadro .status span:empty{display:none}
+#msg{color:var(--red)!important}
+body.apres .menu,body.apres .gaveta,body.apres .ferr,body.apres .quadro .status{display:none!important}
+@media(max-width:720px){.top{gap:5px 6px;padding:6px 8px}.top h1{font-size:20px;flex:1 1 100%}.config input[type=text]{width:118px}.menu button,.acoes button{padding:3px 8px;font-size:14px;min-height:34px}}
+@media(max-width:720px){#cena{height:330px;min-height:0}}
