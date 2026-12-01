@@ -1,0 +1,110 @@
+/* Parque Olímpico – o jogo
+   Paleta: vermelho da pista, verde do gramado, dourado das medalhas. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f6f3ec,#111416);
+  --card:light-dark(#ffffff,#1a1f22);
+  --ink:light-dark(#16181b,#eef1f2);
+  --soft:light-dark(#5d646b,#a3adb3);
+  --line:light-dark(#e2ddd2,#2c3539);
+  --red:#c43d2b;--green:#2f8f4e;--gold:#e0a91b;--blue:#2c6fbb;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05}
+button,.btn{font:600 15px Barlow,sans-serif;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],textarea{font:16px Barlow,sans-serif;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card);vertical-align:middle;margin-left:4px}
+[hidden]{display:none!important}
+.nota{font-size:13px;color:var(--soft);margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+
+/* topo */
+.top{background:var(--red);color:#fff;padding:14px max(2vw,14px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;
+  background-image:repeating-linear-gradient(0deg,transparent 0 30px,rgba(255,255,255,.18) 30px 32px)}
+.top h1{font-size:clamp(28px,3.4vw,40px)}
+.top p{margin:2px 0 0;color:#ffe3dc;font-size:14px}
+.brand{flex:1 1 260px}
+.config{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.config label{display:flex;align-items:center;gap:6px;font-weight:600}
+.config input[type=text]{width:170px}
+.acoes{display:flex;flex-wrap:wrap;gap:6px}
+.acoes button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.acoes button.pri{background:#fff;color:var(--red);border-color:#fff}
+
+/* layout */
+.jogo{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:14px;padding:14px max(2vw,14px);align-items:start}
+@media(max-width:1180px){.jogo{grid-template-columns:190px minmax(0,1fr)}.lado{grid-column:1/-1}}
+@media(max-width:720px){.jogo{grid-template-columns:minmax(0,1fr)}}
+
+/* paleta */
+.paleta h2{font-size:20px;margin:6px 0 8px}
+.paleta h2:not(:first-child){margin-top:14px}
+.pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.peca{flex-direction:column;gap:2px;font-size:13px;padding:6px 4px;min-height:66px;line-height:1.1;text-align:center}
+.peca svg,.peca .ic{width:34px;height:34px;font-size:24px;line-height:34px}
+.peca.on{background:var(--gold);border-color:var(--gold);color:#16181b}
+.peca small{display:block;font-weight:500;font-size:11px;color:var(--soft)}
+.peca.on small{color:#3b2f00}
+.opts{margin-top:12px;display:grid;gap:6px;font-size:14px}
+.opts input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+@media(max-width:720px){.pecas{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
+
+/* mapa */
+.quadro{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto;touch-action:none}
+#mapa{display:block;width:100%;height:auto;min-width:620px;user-select:none;-webkit-user-select:none}
+#mapa text{font-family:Barlow,sans-serif}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:14px;color:var(--soft);margin:8px 2px}
+#msg{color:var(--red);font-weight:600}
+
+/* lado */
+.abas{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:-1px}
+.abas button{border-radius:10px 10px 0 0;min-height:40px;padding:6px 12px;background:transparent}
+.abas button.on{background:var(--card);border-bottom-color:var(--card)}
+.painel{border-top-left-radius:0}
+.painel h3{font:700 24px "Barlow Condensed",sans-serif;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--soft);font-weight:600;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tam{display:flex;align-items:center;gap:6px;margin:6px 0}
+.tam span:first-child{min-width:110px}
+.tam button{min-width:44px;padding:4px 0}
+.tam b{min-width:24px;text-align:center}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.linha.fim{justify-content:flex-end}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.lista li.ok{color:var(--green);font-weight:600}
+.medalha{font:700 30px "Barlow Condensed",sans-serif;margin:10px 0 0}
+.barra{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0}
+.barra i{display:block;height:100%;background:var(--green)}
+.barra.estourou i{background:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--gold);color:#16181b;margin:2px 4px 2px 0}
+
+/* diálogo */
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:18px}
+.dlg h2{font-size:28px}
+.dlg textarea{width:100%;font:13px ui-monospace,Menlo,monospace;margin-top:8px}
+
+/* modo apresentação */
+.resumo-apres{display:none}
+body.apres .paleta,body.apres .lado,body.apres .config,body.apres #bUndo,body.apres #bRedo,body.apres #bSalvar,body.apres #bAbrir,body.apres .status{display:none}
+body.apres .jogo{grid-template-columns:minmax(0,1fr)}
+body.apres #mapa{min-width:0}
+body.apres .resumo-apres{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+.resumo-apres div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.resumo-apres b{display:block;font:700 32px "Barlow Condensed",sans-serif}
+
+.cam{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.camT{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.camT button{min-height:32px;padding:2px 10px}
+.cam td{padding:4px 2px}
+@media(max-width:720px){.centro{order:-1}}
+body.apres #mapa{width:100%;max-height:calc(100vh - 230px);min-width:0}

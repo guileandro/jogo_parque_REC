@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parque Olímpico – o jogo</title>
+<meta name="description" content="Monte o Parque Olímpico do seu país: arenas, caminhos, orçamento e desafios de matemática.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="titulo">Parque Olímpico</h1>
+    <p id="subtitulo">Monte o Parque do seu país. Cada quadradinho tem 10 m × 10 m.</p>
+  </div>
+  <div class="config">
+    <label>País <input type="text" id="pais" list="paises" maxlength="30" placeholder="Escreva o país"></label>
+    <datalist id="paises"><option value="Brasil"><option value="Japão"><option value="França"><option value="Estados Unidos"><option value="Austrália"><option value="Itália"><option value="Alemanha"><option value="China"></datalist>
+    <label>Cores <input type="color" id="cor1" aria-label="Cor 1 da bandeira"><input type="color" id="cor2" aria-label="Cor 2 da bandeira"></label>
+    <label>Nome do parque <input type="text" id="nome" maxlength="40" placeholder="ex.: Parque Sakura"></label>
+  </div>
+  <div class="acoes">
+    <button id="bUndo" title="Desfazer">↶ Desfazer</button>
+    <button id="bRedo" title="Refazer">↷ Refazer</button>
+    <button id="bSalvar" class="pri">Salvar código</button>
+    <button id="bAbrir">Abrir código</button>
+    <button id="bApres">Modo apresentação</button>
+  </div>
+</header>
+
+<main class="jogo">
+  <aside class="paleta card" id="paleta">
+    <h2>Arenas</h2><div class="pecas" id="palA"></div>
+    <h2>Decorações</h2><div class="pecas" id="palD"></div>
+    <h2>Ferramentas</h2>
+    <div class="pecas">
+      <button class="peca on" id="tSel"><span class="ic">✋</span>Mover</button>
+      <button class="peca" id="tCam"><span class="ic">〰</span>Caminho</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="oEixos" checked> Eixos e coordenadas</label>
+      <label><input type="checkbox" id="oMed" checked> Medidas dos caminhos</label>
+    </div>
+  </aside>
+
+  <section class="centro">
+    <div class="quadro" id="quadro"><svg id="mapa" role="img" aria-label="Mapa do Parque Olímpico"></svg></div>
+    <div class="status"><span id="coord">Passe o dedo ou o mouse no mapa para ver as coordenadas.</span><span id="msg" role="status"></span></div>
+    <div class="resumo-apres" id="resApres"></div>
+  </section>
+
+  <aside class="lado">
+    <div class="abas" role="tablist">
+      <button role="tab" data-aba="peca" class="on">Peça</button>
+      <button role="tab" data-aba="cam">Caminhos</button>
+      <button role="tab" data-aba="des">Desafios</button>
+      <button role="tab" data-aba="orc">Orçamento</button>
+    </div>
+    <div class="card painel" id="p-peca"></div>
+    <div class="card painel" id="p-cam" hidden></div>
+    <div class="card painel" id="p-des" hidden></div>
+    <div class="card painel" id="p-orc" hidden></div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" class="dlg">
+    <h2 id="dlgT"></h2>
+    <p id="dlgP" class="nota"></p>
+    <textarea id="dlgTxt" rows="6" spellcheck="false"></textarea>
+    <div class="linha" id="dlgFile"><label class="btn">Escolher arquivo .txt <input type="file" id="arq" accept=".txt,text/plain" hidden></label></div>
+    <p id="dlgMsg" class="nota" role="status"></p>
+    <div class="linha fim">
+      <button type="button" id="dlgA" class="pri"></button>
+      <button type="button" id="dlgB"></button>
+      <button value="fechar">Fechar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="jogo.js"></script>
+</body>
+</html>
