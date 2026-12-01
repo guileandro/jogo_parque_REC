@@ -2,7 +2,7 @@
 
 Jogo para montar o Parque Olímpico de um país-sede, feito para a Reconstrução Final de Matemática do 3º ano (Festival Olímpico dos Países-Sede).
 
-O parque é montado em **3D, visto de cima**: dá para girar a câmera, aproximar e afastar, ver como planta (de cima, sem perspectiva) e ver o parque à noite, com a pira acesa e as luzes dos postes.
+As peças do parque são em **3D**, vistas de cima por uma câmera fixa. Há também o **modo noite**, com a pira acesa, as luzes dos postes e as janelas iluminadas.
 
 Os estudantes colocam arenas e decorações numa malha de 30 × 20 quadradinhos (cada um vale 10 m × 10 m), ligam as peças com caminhos e cumprem desafios de matemática: distâncias, ponto médio, equação da reta, retas paralelas e perpendiculares, áreas, porcentagens e orçamento.
 
@@ -10,11 +10,11 @@ Não precisa de servidor nem de banco de dados. O parque fica salvo no próprio 
 
 ## O que tem no jogo
 
-- **Câmera:** arraste no gramado para girar; use os botões ⟲ ⟳ ＋ － ou a rodinha do mouse. **Planta** mostra o parque de cima, como um mapa, para ler as coordenadas. **Centralizar** volta ao início.
 - **Opções:** eixos e coordenadas, medidas dos caminhos, nomes das arenas e **modo noite**.
 
-- **Arenas:** Estádio, Piscina, Ginásio, Quadra, Vila Olímpica e **Criar arena** (um quadrado em branco com o nome que o grupo quiser).
-- **Decorações:** Árvore, Flores, Banco, Poste de luz, Bandeira, Fonte, Pira olímpica, Totem e **Criar decoração**.
+- **13 arenas:** Estádio, Piscina, Ginásio, Quadra, Campo de futebol, Velódromo, Tênis, Vôlei de praia, Pista de skate, Tiro com arco, Vila Olímpica, Centro de imprensa e Estacionamento.
+- **17 decorações:** Árvore, Palmeira, Arbusto, Flores, Lago, Banco, Lixeira, Poste de luz, Bicicletário, Quiosque, Bandeira, Fonte, Totem, Telão, Anéis olímpicos e Pira olímpica.
+- **Uma peça por vez:** depois de colocar uma peça, o jogo volta para a ferramenta **Mover** (a mãozinha). Para colocar outra, escolha a peça de novo na lista.
 - **Cada peça pode ser** arrastada, aumentada ou diminuída (largura e comprimento), girada, duplicada, renomeada e removida.
 - **País e cores da bandeira** digitáveis: bandeiras e totens usam as cores escolhidas.
 - **Caminhos:** para cada caminho, o jogo mostra a distância, o ponto médio e a equação da reta, e avisa quando há caminhos paralelos ou perpendiculares.

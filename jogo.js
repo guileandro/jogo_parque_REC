@@ -18,43 +18,43 @@ const ORCAMENTO = 40e6;                    // R$ 40 milhões
 const U = 30, ML = 38, MB = 32, MT = 12, MR = 12;  // desenho (unidades do viewBox)
 const VW = ML + XM * U + MR, VH = MT + YM * U + MB;
 // c = custo por m² (arenas) ou por peça de 1 quadradinho (decorações)
+// h: oculta = não aparece na paleta (mantida só para abrir códigos antigos); full = decoração desenhada no tamanho todo
 const KIND = {
-  estadio: {n: 'Estádio', w: 6, h: 5, a: 1, c: 3000},
-  piscina: {n: 'Piscina', w: 5, h: 3, a: 1, c: 3500},
-  ginasio: {n: 'Ginásio', w: 4, h: 3, a: 1, c: 2500},
-  quadra:  {n: 'Quadra', w: 3, h: 2, a: 1, c: 800},
-  vila:    {n: 'Vila Olímpica', w: 5, h: 4, a: 1, c: 2000},
-  arenaX:  {n: 'Criar arena', w: 3, h: 3, a: 1, x: 1, c: 1500},
-  arvore:  {n: 'Árvore', w: 1, h: 1, c: 2000},
-  flores:  {n: 'Flores', w: 1, h: 1, c: 1000},
-  banco:   {n: 'Banco', w: 1, h: 1, c: 1500},
-  poste:   {n: 'Poste de luz', w: 1, h: 1, c: 3000},
-  bandeira:{n: 'Bandeira', w: 1, h: 1, c: 1000},
-  fonte:   {n: 'Fonte', w: 1, h: 1, c: 50000},
-  pira:    {n: 'Pira olímpica', w: 1, h: 1, c: 200000},
-  totem:   {n: 'Totem', w: 1, h: 1, c: 5000},
-  decoX:   {n: 'Criar decoração', w: 1, h: 1, x: 1, c: 5000}
+  estadio:   {n: 'Estádio', w: 6, h: 5, a: 1, c: 3000},
+  piscina:   {n: 'Piscina', w: 5, h: 3, a: 1, c: 3500},
+  ginasio:   {n: 'Ginásio', w: 4, h: 3, a: 1, c: 2500},
+  quadra:    {n: 'Quadra', w: 3, h: 2, a: 1, c: 800},
+  futebol:   {n: 'Campo de futebol', w: 8, h: 5, a: 1, c: 600},
+  velodromo: {n: 'Velódromo', w: 6, h: 4, a: 1, c: 2800},
+  tenis:     {n: 'Tênis', w: 4, h: 2, a: 1, c: 900},
+  praia:     {n: 'Vôlei de praia', w: 3, h: 2, a: 1, c: 500},
+  skate:     {n: 'Pista de skate', w: 3, h: 3, a: 1, c: 1200},
+  arco:      {n: 'Tiro com arco', w: 5, h: 2, a: 1, c: 400},
+  vila:      {n: 'Vila Olímpica', w: 5, h: 4, a: 1, c: 2000},
+  imprensa:  {n: 'Centro de imprensa', w: 3, h: 3, a: 1, c: 2600},
+  estac:     {n: 'Estacionamento', w: 4, h: 3, a: 1, c: 300},
+  arenaX:    {n: 'Arena criada', w: 3, h: 3, a: 1, x: 1, oculta: 1, c: 1500},
+  arvore:    {n: 'Árvore', w: 1, h: 1, c: 2000},
+  palmeira:  {n: 'Palmeira', w: 1, h: 1, c: 2500},
+  arbusto:   {n: 'Arbusto', w: 1, h: 1, c: 600},
+  flores:    {n: 'Flores', w: 1, h: 1, c: 1000},
+  lago:      {n: 'Lago', w: 2, h: 2, full: 1, c: 30000},
+  banco:     {n: 'Banco', w: 1, h: 1, c: 1500},
+  lixeira:   {n: 'Lixeira', w: 1, h: 1, c: 400},
+  poste:     {n: 'Poste de luz', w: 1, h: 1, c: 3000},
+  bike:      {n: 'Bicicletário', w: 1, h: 1, c: 3000},
+  quiosque:  {n: 'Quiosque', w: 1, h: 1, c: 15000},
+  bandeira:  {n: 'Bandeira', w: 1, h: 1, c: 1000},
+  fonte:     {n: 'Fonte', w: 1, h: 1, c: 50000},
+  totem:     {n: 'Totem', w: 1, h: 1, c: 5000},
+  telao:     {n: 'Telão', w: 2, h: 1, full: 1, c: 120000},
+  aneis:     {n: 'Anéis olímpicos', w: 2, h: 1, full: 1, c: 80000},
+  pira:      {n: 'Pira olímpica', w: 1, h: 1, c: 200000},
+  decoX:     {n: 'Decoração criada', w: 1, h: 1, x: 1, oculta: 1, c: 5000}
 };
 const FLAG = {'Brasil': ['#009c3b', '#ffdf00'], 'Japão': ['#ffffff', '#bc002d'], 'França': ['#0055a4', '#ef4135'], 'Estados Unidos': ['#3c3b6e', '#b22234'], 'Austrália': ['#012169', '#e4002b'], 'Itália': ['#009246', '#ce2b37'], 'Alemanha': ['#000000', '#dd0000'], 'China': ['#de2910', '#ffde00']};
 const isA = t => !!KIND[t].a;
 
-function sprite(t,w,h,u,c,nome){const W=w*u,H=h*u;c=c||FLAG.Brasil;
- if(t==='arenaX'||t==='decoX'){const lab=nome||'?';const fs=Math.max(8,Math.min(u*.45,W/Math.max(3,lab.length*.62),H*.45));return`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="${Math.min(u*.3,6)}" fill="#ffffff" stroke="#555" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W/2}" y="${H/2+fs*.35}" text-anchor="middle" style="font-size:${fs}px;font-weight:700;fill:#16181b">${esc(lab)}</text>`}
- if(['arvore','flores','banco','poste','bandeira','fonte','pira','totem'].includes(t)&&(w>1||h>1)){const k=Math.min(w,h),dx=(W-k*u)/2,dy=(H-k*u)/2;return`<g transform="translate(${dx},${dy})">${sprite(t,1,1,k*u,c)}</g>`}
- switch(t){
- case 'estadio':{const m=Math.min(W,H),p1=Math.min(u*.35,m*.12),p2=Math.min(u*.85,m*.28),vt=H>W;return`<rect width="${W}" height="${H}" rx="${Math.min(u*.4,m*.15)}" fill="#9aa3ad"/><rect x="${p1}" y="${p1}" width="${W-2*p1}" height="${H-2*p1}" rx="${m/2-p1}" fill="#c43d2b"/><rect x="${p2}" y="${p2}" width="${W-2*p2}" height="${H-2*p2}" rx="${m/2-p2}" fill="#3f9b5f"/>`+(vt?`<line y1="${H/2}" y2="${H/2}" x1="${p2}" x2="${W-p2}" stroke="#fff" stroke-width="1.5"/>`:`<line x1="${W/2}" x2="${W/2}" y1="${p2}" y2="${H-p2}" stroke="#fff" stroke-width="1.5"/>`)}
- case 'piscina':{let l='';const vt=H>W;for(let i=1;i<8;i++)l+=vt?`<line y1="${u*.3}" y2="${H-u*.3}" x1="${u*.3+i*(W-u*.6)/8}" x2="${u*.3+i*(W-u*.6)/8}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>`:`<line x1="${u*.3}" x2="${W-u*.3}" y1="${u*.3+i*(H-u*.6)/8}" y2="${u*.3+i*(H-u*.6)/8}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>`;return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#d9e2ea"/><rect x="${u*.3}" y="${u*.3}" width="${W-u*.6}" height="${H-u*.6}" rx="${u*.15}" fill="#2e8bd8"/>${l}`}
- case 'ginasio':return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#6b7f99"/><polygon points="0,0 ${W},0 ${W/2},${H/2}" fill="#7f94b0"/><polygon points="0,${H} ${W},${H} ${W/2},${H/2}" fill="#5a6d86"/><line x1="0" y1="0" x2="${W}" y2="${H}" stroke="#4b5b70"/><line x1="${W}" y1="0" x2="0" y2="${H}" stroke="#4b5b70"/>`;
- case 'quadra':return`<rect width="${W}" height="${H}" rx="${u*.2}" fill="#e07a2e"/><rect x="${u*.25}" y="${u*.25}" width="${W-u*.5}" height="${H-u*.5}" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="${W/2}" x2="${W/2}" y1="${u*.25}" y2="${H-u*.25}" stroke="#fff" stroke-width="1.5"/><circle cx="${W/2}" cy="${H/2}" r="${u*.35}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
- case 'vila':{let b='';const cols=['#f4c95d','#ef8d6b','#8ecae6','#b5d99c'];for(let i=0;i<4;i++){const bx=(i%2)*W/2+u*.25,by=Math.floor(i/2)*H/2+u*.25;b+=`<rect x="${bx}" y="${by}" width="${W/2-u*.5}" height="${H/2-u*.5}" rx="3" fill="${cols[i]}" stroke="#16181b" stroke-opacity=".25"/><rect x="${bx+u*.2}" y="${by+u*.2}" width="${u*.3}" height="${u*.3}" fill="#fff" opacity=".8"/><rect x="${bx+u*.7}" y="${by+u*.2}" width="${u*.3}" height="${u*.3}" fill="#fff" opacity=".8"/>`}return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#c9d4c2"/>${b}`}
- case 'arvore':return`<ellipse cx="${u*.5}" cy="${u*.88}" rx="${u*.3}" ry="${u*.08}" fill="#000" opacity=".15"/><rect x="${u*.44}" y="${u*.55}" width="${u*.12}" height="${u*.32}" fill="#7a4e2d"/><circle cx="${u*.5}" cy="${u*.42}" r="${u*.32}" fill="#2f8f4e"/><circle cx="${u*.4}" cy="${u*.34}" r="${u*.12}" fill="#4fb36c"/>`;
- case 'flores':return`${[[.3,.35,'#e84a5f'],[.65,.3,'#f6c445'],[.5,.62,'#b56fd1'],[.25,.7,'#f6c445'],[.75,.68,'#e84a5f']].map(([x,y,cl])=>`<circle cx="${u*x}" cy="${u*y}" r="${u*.11}" fill="${cl}"/><circle cx="${u*x}" cy="${u*y}" r="${u*.04}" fill="#fff"/>`).join('')}`;
- case 'banco':return`<rect x="${u*.15}" y="${u*.38}" width="${u*.7}" height="${u*.14}" rx="2" fill="#a86b3c"/><rect x="${u*.15}" y="${u*.56}" width="${u*.7}" height="${u*.12}" rx="2" fill="#8b5530"/><rect x="${u*.2}" y="${u*.68}" width="${u*.07}" height="${u*.16}" fill="#555"/><rect x="${u*.73}" y="${u*.68}" width="${u*.07}" height="${u*.16}" fill="#555"/>`;
- case 'poste':return`<circle cx="${u*.5}" cy="${u*.25}" r="${u*.2}" fill="#ffe27a" opacity=".55"/><rect x="${u*.46}" y="${u*.25}" width="${u*.08}" height="${u*.62}" fill="#444"/><circle cx="${u*.5}" cy="${u*.25}" r="${u*.1}" fill="#ffd23f"/>`;
- case 'bandeira':return`<rect x="${u*.28}" y="${u*.12}" width="${u*.06}" height="${u*.76}" fill="#555"/><rect x="${u*.34}" y="${u*.14}" width="${u*.46}" height="${u*.3}" fill="${c[0]}" stroke="#0002"/><rect x="${u*.34}" y="${u*.24}" width="${u*.46}" height="${u*.1}" fill="${c[1]}"/>`;
- case 'fonte':return`<circle cx="${u*.5}" cy="${u*.5}" r="${u*.4}" fill="#b8c4cc"/><circle cx="${u*.5}" cy="${u*.5}" r="${u*.32}" fill="#4aa8e0"/><circle cx="${u*.5}" cy="${u*.5}" r="${u*.1}" fill="#dff1ff"/>`;
- case 'pira':return`<polygon points="${u*.2},${u*.5} ${u*.8},${u*.5} ${u*.6},${u*.88} ${u*.4},${u*.88}" fill="#9a7b2f"/><path d="M${u*.5} ${u*.08} C${u*.75} ${u*.3} ${u*.7} ${u*.5} ${u*.5} ${u*.5} C${u*.3} ${u*.5} ${u*.25} ${u*.3} ${u*.5} ${u*.08}Z" fill="#ff8a1f"/><path d="M${u*.5} ${u*.24} C${u*.62} ${u*.36} ${u*.6} ${u*.48} ${u*.5} ${u*.48} C${u*.4} ${u*.48} ${u*.38} ${u*.36} ${u*.5} ${u*.24}Z" fill="#ffd23f"/>`;
- case 'totem':return`<rect x="${u*.3}" y="${u*.12}" width="${u*.4}" height="${u*.72}" rx="3" fill="${c[0]}" stroke="#0003"/><text x="${u*.5}" y="${u*.58}" text-anchor="middle" style="font-size:${u*.38}px;fill:${c[1]};font-weight:700">★</text>`;}return''}
 
 /* ---------------- estado ---------------- */
 const KEY = 'parqueOlimpico-jogo-v2';
@@ -65,7 +65,7 @@ const exemplo = () => ({pais: 'Brasil', cores: FLAG.Brasil.slice(), nome: '', it
 let G = store.get(KEY, null) || exemplo();
 let undo = [], redo = [], tool = 'sel', selId = null, camA = null, drag = null, aba = 'peca';
 const cores = () => G.cores || FLAG[G.pais] || FLAG.Brasil;
-const nm = o => o.nome || (KIND[o.t].x ? (o.t === 'arenaX' ? 'Arena criada' : 'Decoração criada') : KIND[o.t].n);
+const nm = o => o.nome || KIND[o.t].n;
 const ctr = o => ({x: o.x + o.w / 2, y: o.y + o.h / 2});
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * M;
 const custo = o => isA(o.t) ? o.w * o.h * M * M * KIND[o.t].c : o.w * o.h * KIND[o.t].c;
@@ -75,14 +75,12 @@ const marcar = () => { undo.push(JSON.stringify(G)); if (undo.length > 100) undo
 const msg = t => { $('msg').textContent = t || ''; };
 
 /* ---------------- paleta ---------------- */
-function icone(t) {
-  const k = KIND[t], s = k.a ? 34 / Math.max(k.w, k.h) : 34;
-  return `<svg viewBox="0 0 ${k.w * s} ${k.h * s}" aria-hidden="true">${sprite(t, k.w, k.h, s, cores(), '+')}</svg>`;
-}
+let icones = {};
+const icone = t => icones[t] ? `<img src="${icones[t]}" alt="" width="48" height="48">` : `<span class="ic">${esc(KIND[t].n[0])}</span>`;
 function paleta() {
   const mk = t => `<button class="peca${tool === t ? ' on' : ''}" data-t="${t}">${icone(t)}${esc(KIND[t].n)}<small>${isA(t) ? 'R$ ' + f(KIND[t].c) + '/m²' : brl(KIND[t].c)}</small></button>`;
-  $('palA').innerHTML = Object.keys(KIND).filter(isA).map(mk).join('');
-  $('palD').innerHTML = Object.keys(KIND).filter(t => !isA(t)).map(mk).join('');
+  $('palA').innerHTML = Object.keys(KIND).filter(t => isA(t) && !KIND[t].oculta).map(mk).join('');
+  $('palD').innerHTML = Object.keys(KIND).filter(t => !isA(t) && !KIND[t].oculta).map(mk).join('');
   $('tSel').classList.toggle('on', tool === 'sel');
   $('tCam').classList.toggle('on', tool === 'cam');
 }
@@ -97,8 +95,8 @@ function setTool(t) {
 const cena = $('cena');
 let luzesPoste = 0;
 let R = null, S, CAM, ORTO, ray, chao, raiz, chamas = [], luzesNoite = [], luzSol, luzCeu;
-const cam = {az: -0.3, pol: 0.85, dist: 44, alvo: {x: XM / 2, z: -YM / 2}, topo: false};
-const ALT = {estadio: 1, piscina: .35, ginasio: 2.2, quadra: .2, vila: 2.6, arenaX: 1.2};
+const cam = {az: 0, pol: 0.78, dist: 42, alvo: {x: XM / 2, z: -YM / 2}, topo: false};
+const ALT = {estadio: 1, piscina: .35, ginasio: 2.2, quadra: .2, vila: 2.6, arenaX: 1.2, futebol: .3, velodromo: 1, tenis: .4, praia: .7, skate: .7, arco: .8, imprensa: 2.6, estac: .5};
 const mats = {};
 const mat = (cor, extra = {}) => { const k = cor + JSON.stringify(extra); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial({color: cor, roughness: .85, ...extra})); };
 const texCache = {};
@@ -135,8 +133,8 @@ function retArred(w, d, r) {
 }
 const placa = (shape, h, m, y) => { const g = new THREE.ExtrudeGeometry(shape, {depth: h, bevelEnabled: false, curveSegments: 18}); g.rotateX(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.position.y = y; o.receiveShadow = true; o.castShadow = true; return o; };
 
-function modelo(o, cc) {
-  const g = new THREE.Group(), W = o.w, D = o.h, t = o.t, noite = $('oNoite').checked;
+function modelo(o, cc, icone = false) {
+  const g = new THREE.Group(), W = o.w, D = o.h, t = o.t, noite = !icone && $('oNoite').checked;
   const c0 = new THREE.Color(cc[0]), c1 = new THREE.Color(cc[1]);
   if (t === 'estadio') {
     g.add(box(W, .25, D, mat('#a7adb4')));
@@ -185,6 +183,93 @@ function modelo(o, cc) {
       g.add(box(bw, h, bd, m, -W / 2 + sx * (i + .5), .1, -D / 2 + sz * (j + .5)));
       g.add(box(bw * 1.02, .08, bd * 1.02, mat('#6b6f75'), -W / 2 + sx * (i + .5), .1 + h, -D / 2 + sz * (j + .5)));
     }
+  } else if (t === 'futebol') {
+    const listras = Math.max(2, Math.round((W >= D ? W : D) * 1.2));
+    for (let i = 0; i < listras; i++) { const comp = (W >= D ? W : D) / listras, m = mat(i % 2 ? '#3f9b5f' : '#48a868'); g.add(W >= D ? box(comp, .08, D, m, -W / 2 + comp * (i + .5), 0, 0) : box(W, .08, comp, m, 0, 0, -D / 2 + comp * (i + .5))); }
+    const b = .3, lw = .05, y = .08, br = mat('#ffffff');
+    g.add(box(W - 2 * b, .01, lw, br, 0, y, -D / 2 + b), box(W - 2 * b, .01, lw, br, 0, y, D / 2 - b), box(lw, .01, D - 2 * b, br, -W / 2 + b, y, 0), box(lw, .01, D - 2 * b, br, W / 2 - b, y, 0));
+    g.add(W >= D ? box(lw, .01, D - 2 * b, br, 0, y, 0) : box(W - 2 * b, .01, lw, br, 0, y, 0));
+    const anel = new THREE.Mesh(new THREE.RingGeometry(Math.min(W, D) * .14, Math.min(W, D) * .14 + .05, 32), new THREE.MeshBasicMaterial({color: '#fff'})); anel.rotation.x = -Math.PI / 2; anel.position.y = .095; g.add(anel);
+    [-1, 1].forEach(sg => {
+      const gol = new THREE.Group(), lg = Math.min(W, D) * .22, h = .45;
+      gol.add(box(.05, h, .05, br, 0, .08, -lg / 2), box(.05, h, .05, br, 0, .08, lg / 2), box(.05, .05, lg + .05, br, 0, .08 + h, 0));
+      if (W >= D) gol.position.x = sg * (W / 2 - b); else { gol.rotation.y = Math.PI / 2; gol.position.z = sg * (D / 2 - b); }
+      g.add(gol);
+    });
+  } else if (t === 'velodromo') {
+    g.add(box(W, .2, D, mat('#a7adb4')));
+    const anelForma = (w, d, e) => { const sh = retArred(w, d, Math.min(w, d) / 2), furo = retArred(w - 2 * e, d - 2 * e, Math.min(w, d) / 2 - e); sh.holes.push(furo); return sh; };
+    const e = Math.min(W, D) * .2;
+    g.add(placa(anelForma(W - .2, D - .2, .18), .9, mat('#d9dde2'), .2));
+    g.add(placa(anelForma(W - .5, D - .5, e), .3, mat('#c9955a'), .2));
+    g.add(placa(retArred(W - .5 - 2 * e, D - .5 - 2 * e, Math.min(W, D) / 2 - e), .06, mat('#3f9b5f'), .2));
+    g.add(placa(anelForma(W - .5 - e * .9, D - .5 - e * .9, .05), .32, mat(cc[0]), .2));
+  } else if (t === 'tenis') {
+    g.add(box(W, .06, D, mat('#3f8f5f')));
+    const iw = W - .5, id = D - .4; g.add(box(iw, .02, id, mat('#2c6fbb'), 0, .06, 0));
+    const br = mat('#fff'), y = .08, lw = .04;
+    g.add(box(iw, .01, lw, br, 0, y, -id / 2), box(iw, .01, lw, br, 0, y, id / 2), box(lw, .01, id, br, -iw / 2, y, 0), box(lw, .01, id, br, iw / 2, y, 0));
+    if (W >= D) { g.add(box(.03, .3, id + .3, mat('#e9edf0', {transparent: true, opacity: .85}), 0, .06, 0), cil(.03, .03, .35, mat('#444'), 0, 0, -id / 2 - .15, 8), cil(.03, .03, .35, mat('#444'), 0, 0, id / 2 + .15, 8)); }
+    else { g.add(box(iw + .3, .3, .03, mat('#e9edf0', {transparent: true, opacity: .85}), 0, .06, 0), cil(.03, .03, .35, mat('#444'), -iw / 2 - .15, 0, 0, 8), cil(.03, .03, .35, mat('#444'), iw / 2 + .15, 0, 0, 8)); }
+  } else if (t === 'praia') {
+    g.add(box(W, .1, D, mat('#e8d39a')));
+    const br = mat('#2c6fbb'), lw = .05, y = .1, iw = W - .4, id = D - .4;
+    g.add(box(iw, .01, lw, br, 0, y, -id / 2), box(iw, .01, lw, br, 0, y, id / 2), box(lw, .01, id, br, -iw / 2, y, 0), box(lw, .01, id, br, iw / 2, y, 0));
+    const longoX = W >= D, comp = longoX ? id + .3 : iw + .3;
+    const rede = new THREE.Group(); rede.add(box(.04, .9, .04, mat('#555'), 0, .1, -comp / 2), box(.04, .9, .04, mat('#555'), 0, .1, comp / 2), box(.02, .25, comp, mat('#f2f2f2', {transparent: true, opacity: .8}), 0, .72, 0));
+    if (!longoX) rede.rotation.y = Math.PI / 2; g.add(rede);
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(.08, 12, 8), mat('#f6c445')); bola.position.set(W * .2, .18, D * .1); bola.castShadow = true; g.add(bola);
+  } else if (t === 'skate') {
+    g.add(box(W, .12, D, mat('#b9bcc0')));
+    const cz = mat('#9fa3a8'), rampa = (w, h, d) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(d, 0); sh.quadraticCurveTo(d * .15, 0, 0, h); sh.lineTo(0, 0); const gg = new THREE.ExtrudeGeometry(sh, {depth: w, bevelEnabled: false, curveSegments: 12}); const m = new THREE.Mesh(gg, cz); m.castShadow = m.receiveShadow = true; return m; };
+    const r1 = rampa(D - .3, .7, 1); r1.rotation.y = Math.PI / 2; r1.position.set(-W / 2 + .1, .12, D / 2 - .15); g.add(r1);
+    const r2 = rampa(D - .3, .7, 1); r2.rotation.y = -Math.PI / 2; r2.position.set(W / 2 - .1, .12, -D / 2 + .15); g.add(r2);
+    g.add(box(.9, .25, .6, cz, 0, .12, 0), box(1.2, .04, .05, mat(cc[0]), 0, .45, 0), box(.04, .3, .04, mat('#555'), -.5, .12, 0), box(.04, .3, .04, mat('#555'), .5, .12, 0));
+  } else if (t === 'arco') {
+    g.add(box(W, .06, D, mat('#5fae5a')));
+    const longoX = W >= D, n = Math.max(2, Math.round((longoX ? D : W) / .8));
+    for (let i = 0; i < n; i++) {
+      const alvo = new THREE.Group(), cores = ['#ffffff', '#222222', '#2c6fbb', '#d43b2f', '#f6c445'];
+      cores.forEach((cl, k) => { const dsc = new THREE.Mesh(new THREE.CylinderGeometry(.3 - k * .055, .3 - k * .055, .04 + k * .01, 24), mat(cl)); dsc.rotation.x = Math.PI / 2; alvo.add(dsc); });
+      alvo.add(box(.05, .45, .05, mat('#7a4e2d'), 0, -.45, -.06)); alvo.position.y = .5;
+      const p = -((longoX ? D : W) / 2) + ((longoX ? D : W) / n) * (i + .5);
+      if (longoX) { alvo.rotation.y = -Math.PI / 2; alvo.position.set(W / 2 - .3, .5, p); } else alvo.position.set(p, .5, -D / 2 + .3);
+      alvo.traverse(m => { if (m.isMesh) m.castShadow = true; }); g.add(alvo);
+    }
+    g.add(longoX ? box(.05, .01, D - .2, mat('#fff'), -W / 2 + .4, .06, 0) : box(W - .2, .01, .05, mat('#fff'), 0, .06, D / 2 - .4));
+  } else if (t === 'imprensa') {
+    const h = 2.2, vidro = new THREE.MeshStandardMaterial({color: '#7fb3d9', roughness: .15, metalness: .3, emissive: noite ? '#ffd27a' : '#000000', emissiveIntensity: noite ? .25 : 0});
+    g.add(box(W - .2, .2, D - .2, mat('#d9dde2')), box(W - .5, h, D - .5, vidro, 0, .2, 0));
+    for (let k = 1; k < 4; k++) g.add(box(W - .45, .06, D - .45, mat('#eef1f3'), 0, .2 + k * h / 4, 0));
+    g.add(box(W - .3, .12, D - .3, mat('#5d646b'), 0, .2 + h, 0));
+    const ant = new THREE.Mesh(new THREE.SphereGeometry(.35, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#f2f2f2', {side: THREE.DoubleSide})); ant.rotation.x = -Math.PI * .65; ant.position.set(W / 4, .2 + h + .5, -D / 6); g.add(ant, cil(.03, .03, .45, mat('#666'), W / 4, .2 + h, -D / 6, 8));
+    g.add(box(W - .3, .2, .06, mat(cc[0]), 0, .2 + h - .3, D / 2 - .23));
+  } else if (t === 'estac') {
+    g.add(box(W, .06, D, mat('#4b5056')));
+    const br = mat('#ffffff'), carros = ['#c43d2b', '#2c6fbb', '#f6c445', '#eeeeee', '#2f8f4e', '#333333'];
+    const longoX = W >= D, n = Math.max(2, Math.floor((longoX ? W : D) / .7));
+    for (let i = 0; i <= n; i++) { const p = -((longoX ? W : D) / 2) + ((longoX ? W : D) / n) * i; g.add(longoX ? box(.04, .01, D * .35, br, p, .06, -D / 2 + D * .2) : box(W * .35, .01, .04, br, -W / 2 + W * .2, .06, p)); g.add(longoX ? box(.04, .01, D * .35, br, p, .06, D / 2 - D * .2) : box(W * .35, .01, .04, br, W / 2 - W * .2, .06, p)); }
+    for (let i = 0; i < n; i++) { if ((i * 7 + o.id) % 3 === 0) continue; const p = -((longoX ? W : D) / 2) + ((longoX ? W : D) / n) * (i + .5), cl = mat(carros[(i + o.id) % carros.length]);
+      [-1, 1].forEach(sg => { if ((i + sg + o.id) % 4 === 0) return; const car = new THREE.Group(); car.add(box(.4, .16, .62, cl, 0, .06, 0), box(.34, .12, .32, mat('#bcd6ea'), 0, .22, -.02)); if (!longoX) car.rotation.y = Math.PI / 2;
+        car.position.set(longoX ? p : sg * (W / 2 - W * .2), 0, longoX ? sg * (D / 2 - D * .2) : p); car.traverse(m => { if (m.isMesh) m.castShadow = true; }); g.add(car); }); }
+  } else if (t === 'lago') {
+    g.add(placa(retArred(W - .1, D - .1, Math.min(W, D) * .45), .12, mat('#a9a196'), 0));
+    g.add(placa(retArred(W - .4, D - .4, Math.min(W, D) * .4), .05, mat('#3d8fd1', {roughness: .15, metalness: .1, emissive: noite ? '#0b3a66' : '#000000'}), .1));
+    [[.25, .2], [-.2, -.15]].forEach(([x, z]) => { const v = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .02, 12), mat('#4f9a44')); v.position.set(x * W, .17, z * D); g.add(v); });
+  } else if (t === 'telao') {
+    const longoX = W >= D, L = (longoX ? W : D) - .2, tel = new THREE.Group();
+    tel.add(box(.12, 1.4, .12, mat('#555'), -L / 2 + .2, 0, 0), box(.12, 1.4, .12, mat('#555'), L / 2 - .2, 0, 0));
+    tel.add(box(L, .95, .14, mat('#22272c'), 0, 1.2, 0));
+    const tela = box(L - .14, .8, .02, new THREE.MeshStandardMaterial({color: cc[0], emissive: cc[0], emissiveIntensity: noite ? 1 : .45}), 0, 1.27, .075);
+    tel.add(tela, box((L - .14) * .5, .16, .025, new THREE.MeshStandardMaterial({color: cc[1], emissive: cc[1], emissiveIntensity: noite ? 1 : .5}), 0, 1.6, .08));
+    if (!longoX) tel.rotation.y = Math.PI / 2; g.add(tel);
+  } else if (t === 'aneis') {
+    const longoX = W >= D, L = (longoX ? W : D), an = new THREE.Group(), r = Math.min(L / 6.4, .5), e = r * .14;
+    const cores = ['#0085c7', '#222222', '#df0024', '#f4c300', '#009f3d'];
+    const pos = [[-2.2, 0], [0, 0], [2.2, 0], [-1.1, -1], [1.1, -1]];
+    pos.forEach(([x, y], i) => { const tor = new THREE.Mesh(new THREE.TorusGeometry(r, e, 10, 36), mat(cores[i], {metalness: .3, roughness: .4})); tor.position.set(x * r, 1.3 + y * r, (i % 2) * .05); tor.castShadow = true; an.add(tor); });
+    an.add(box(L * .7, .25, .5, mat('#d9dde2'), 0, 0, 0), box(.12, .9, .12, mat('#9aa0a6'), 0, .25, 0));
+    if (!longoX) an.rotation.y = Math.PI / 2; g.add(an);
   } else if (t === 'arenaX') {
     const m = box(W - .1, ALT.arenaX, D - .1, mat('#f7f7f4')); g.add(m);
     const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({color: '#555'})); ed.position.copy(m.position); g.add(ed);
@@ -231,6 +316,20 @@ function modelo(o, cc) {
       d.add(box(.32, 1.2, .32, mat(cc[0])), box(.34, .1, .34, mat(cc[1]), 0, 1.2, 0));
       const est = new THREE.Mesh(new THREE.OctahedronGeometry(.13), new THREE.MeshStandardMaterial({color: cc[1], emissive: cc[1], emissiveIntensity: noite ? .8 : .15})); est.position.y = 1.48; d.add(est);
       chamas.push({o: est, tipo: 'gira', fase: o.id});
+    } else if (t === 'palmeira') {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(.05, .09, 1.3, 8), mat('#8a6a43')); tr.position.set(.05, .65, 0); tr.rotation.z = -.08; tr.castShadow = true; d.add(tr);
+      for (let k = 0; k < 7; k++) { const fo = new THREE.Mesh(new THREE.ConeGeometry(.09, .75, 4), mat('#3a9a4e', {flatShading: true})); fo.position.set(.1 + Math.cos(k / 7 * 6.28) * .28, 1.25, Math.sin(k / 7 * 6.28) * .28); fo.rotation.set(Math.sin(k / 7 * 6.28) * 1.2, 0, -Math.cos(k / 7 * 6.28) * 1.2); fo.castShadow = true; d.add(fo); }
+    } else if (t === 'arbusto') {
+      [[0, 0, .26], [.18, .1, .18], [-.17, -.08, .2]].forEach(([x, z, r]) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat('#3d8f3f', {flatShading: true})); b.position.set(x, r * .8, z); b.castShadow = true; d.add(b); });
+    } else if (t === 'lixeira') {
+      d.add(cil(.13, .11, .4, mat('#2f8f4e'), 0, 0, 0, 14), cil(.15, .15, .05, mat('#246f3c'), 0, .4, 0, 14));
+    } else if (t === 'bike') {
+      d.add(box(.7, .04, .04, mat('#777'), 0, .32, 0), box(.04, .32, .04, mat('#777'), -.32, 0, 0), box(.04, .32, .04, mat('#777'), .32, 0, 0));
+      [-.15, .15].forEach(x => { [-.13, .13].forEach(z => { const rd = new THREE.Mesh(new THREE.TorusGeometry(.12, .015, 6, 16), mat('#222')); rd.position.set(x, .14, z); d.add(rd); }); d.add(box(.03, .03, .26, mat(cc[0]), x, .25, 0)); });
+    } else if (t === 'quiosque') {
+      d.add(box(.62, .55, .5, mat('#f3efe6')), box(.66, .06, .54, mat('#8b5530'), 0, .3, 0));
+      for (let k = 0; k < 4; k++) d.add(box(.18, .06, .62, mat(k % 2 ? cc[1] : cc[0]), -.27 + k * .18, .62, .05));
+      d.add(box(.1, .14, .1, mat('#e84a5f'), .15, .36, .1));
     } else if (t === 'decoX') {
       const m = box(.8, .6, .8, mat('#f7f7f4')); d.add(m);
       const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({color: '#555'})); ed.position.copy(m.position); d.add(ed);
@@ -365,33 +464,28 @@ function pecaEm(e) {
   for (const h of hits) { const id = h.object.userData.id; if (id !== undefined) { const o = G.items.find(p => p.id === id); if (o) return o; } }
   return null;
 }
-let orbita = null;
 function ligarEventos() {
   const el = R.domElement;
   el.addEventListener('pointerdown', e => {
     const {cx, cy} = ponto(e), hit = pecaEm(e); msg('');
     if (tool === 'cam') {
-      if (!hit) { orbita = {x: e.clientX, y: e.clientY, az: cam.az, pol: cam.pol, mov: false}; el.setPointerCapture(e.pointerId); return; }
+      if (!hit) return;
       if (camA === null) { camA = hit.id; desenhar(); return; }
       if (camA !== hit.id && !G.paths.some(([a, b]) => (a === camA && b === hit.id) || (a === hit.id && b === camA))) { marcar(); G.paths.push([camA, hit.id]); salvar(); }
       camA = null; desenhar(); return;
     }
-    if (hit) { selId = hit.id; drag = {id: hit.id, dx: cx - hit.x, dy: cy - hit.y, moved: false, antes: JSON.stringify(G)}; el.setPointerCapture(e.pointerId); mostrarAba('peca'); desenhar(); return; }
+    if (hit && tool === 'sel') { selId = hit.id; drag = {id: hit.id, dx: cx - hit.x, dy: cy - hit.y, moved: false, antes: JSON.stringify(G)}; el.setPointerCapture(e.pointerId); mostrarAba('peca'); desenhar(); return; }
     const dentro = cx >= 0 && cy >= 0 && cx <= XM && cy <= YM;
-    if (tool === 'sel' || !dentro) { orbita = {x: e.clientX, y: e.clientY, az: cam.az, pol: cam.pol, mov: false}; el.setPointerCapture(e.pointerId); return; }
+    if (tool === 'sel') { if (selId !== null) { selId = null; desenhar(); } return; }
+    if (!dentro) return;
     const k = KIND[tool], o = {id: G.next, t: tool, x: Math.floor(cx - (k.w - 1) / 2), y: Math.floor(cy - (k.h - 1) / 2), w: k.w, h: k.h};
     o.x = Math.max(0, Math.min(XM - o.w, o.x)); o.y = Math.max(0, Math.min(YM - o.h, o.y));
-    if (overl(o)) { msg('Esse lugar já está ocupado.'); return; }
-    marcar(); G.items.push(o); G.next++; selId = o.id; salvar(); mostrarAba('peca'); desenhar();
-    if (k.x) { msg('Escreva o nome da peça no quadro ao lado.'); setTimeout(() => { const i = $('pNome'); if (i) i.focus(); }, 50); }
+    if (overl(o)) { msg('Esse lugar já está ocupado. Escolha outro lugar.'); return; }
+    marcar(); G.items.push(o); G.next++; selId = o.id; salvar();
+    tool = 'sel'; paleta(); mostrarAba('peca'); desenhar();
+    msg(k.n + ' colocado(a). Para colocar outra peça, escolha de novo na lista.');
   });
   el.addEventListener('pointermove', e => {
-    if (orbita) {
-      const dx = e.clientX - orbita.x, dy = e.clientY - orbita.y;
-      if (Math.abs(dx) + Math.abs(dy) > 4) orbita.mov = true;
-      if (orbita.mov && !cam.topo) { cam.az = orbita.az - dx * .008; cam.pol = Math.max(.15, Math.min(1.25, orbita.pol - dy * .005)); posCamera(); }
-      return;
-    }
     const {cx, cy} = ponto(e);
     if (cx >= 0 && cy >= 0 && cx <= XM && cy <= YM) $('coord').textContent = `x = ${f(cx, 1)} · y = ${f(cy, 1)} quadradinhos (${f(cx * M, 0)} m; ${f(cy * M, 0)} m)`;
     if (!drag) return;
@@ -400,20 +494,32 @@ function ligarEventos() {
     t.x = Math.max(0, Math.min(XM - t.w, t.x)); t.y = Math.max(0, Math.min(YM - t.h, t.y));
     if ((t.x !== o.x || t.y !== o.y) && !overl(t, o.id)) { o.x = t.x; o.y = t.y; drag.moved = true; desenhar3D(); }
   });
-  const fim = () => {
-    if (orbita) { if (!orbita.mov && (tool === 'sel') && selId !== null) { selId = null; desenhar(); } orbita = null; }
-    if (drag && drag.moved) { undo.push(drag.antes); redo = []; salvar(); paineis(); }
-    drag = null;
-  };
+  const fim = () => { if (drag && drag.moved) { undo.push(drag.antes); redo = []; salvar(); paineis(); } drag = null; };
   el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
-  el.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.max(12, Math.min(80, cam.dist * (e.deltaY > 0 ? 1.08 : .92))); posCamera(); }, {passive: false});
-  $('cGirE').onclick = () => { cam.az -= Math.PI / 6; posCamera(); };
-  $('cGirD').onclick = () => { cam.az += Math.PI / 6; posCamera(); };
-  $('cMais').onclick = () => { cam.dist = Math.max(12, cam.dist * .85); posCamera(); };
-  $('cMenos').onclick = () => { cam.dist = Math.min(80, cam.dist * 1.15); posCamera(); };
-  $('cTopo').onclick = () => { cam.topo = !cam.topo; $('cTopo').classList.toggle('on', cam.topo); posCamera(); };
-  $('cCentro').onclick = () => { Object.assign(cam, {az: -0.3, pol: .85, dist: 44, topo: false}); $('cTopo').classList.remove('on'); posCamera(); };
 }
+
+/* ícones da paleta: cada peça desenhada em 3D numa imagem pequena */
+let tIcone = null;
+function gerarIcones() {
+  let r;
+  try { r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); } catch (e) { return; }
+  r.setPixelRatio(1); r.setSize(96, 96); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#8a9a80', 1.5));
+  const dl = new THREE.DirectionalLight('#ffffff', 2.2); dl.position.set(-3, 8, 5); sc.add(dl);
+  const cm = new THREE.PerspectiveCamera(30, 1, .05, 200), cc = cores(), salvo = chamas, bx = new THREE.Box3(), cen = new THREE.Vector3(), tam = new THREE.Vector3();
+  const novo = {};
+  Object.keys(KIND).forEach(t => {
+    if (KIND[t].oculta) return;
+    const k = KIND[t], m = modelo({id: 3, t, x: 0, y: 0, w: k.w, h: k.h, nome: ''}, cc, true);
+    sc.add(m); bx.setFromObject(m); bx.getCenter(cen); bx.getSize(tam);
+    const raio = Math.max(tam.x, tam.y, tam.z) * .5, d = raio / Math.sin(Math.PI * 15 / 180) * 1.05;
+    cm.position.set(cen.x, cen.y + d * .62, cen.z + d * .78); cm.lookAt(cen);
+    r.render(sc, cm); novo[t] = r.domElement.toDataURL('image/png');
+    sc.remove(m); limpar(m);
+  });
+  chamas = salvo; icones = novo; r.dispose(); if (r.forceContextLoss) r.forceContextLoss(); paleta();
+}
+const iconesDepois = () => { clearTimeout(tIcone); tIcone = setTimeout(gerarIcones, 400); };
 
 /* ---------------- cálculos ---------------- */
 function eqReta(p, q) {
@@ -594,8 +700,8 @@ function sincronizar() {
   $('pais').value = G.pais || ''; $('nome').value = G.nome || '';
   const c = cores(); $('cor1').value = c[0]; $('cor2').value = c[1]; paleta();
 }
-$('pais').oninput = () => { G.pais = $('pais').value.slice(0, 30); const k = FLAG[G.pais.trim()]; if (k) G.cores = k.slice(); sincronizar(); salvar(); desenhar(); };
-$('cor1').oninput = $('cor2').oninput = () => { G.cores = [$('cor1').value, $('cor2').value]; salvar(); paleta(); desenhar(); };
+$('pais').oninput = () => { G.pais = $('pais').value.slice(0, 30); const k = FLAG[G.pais.trim()]; if (k) { G.cores = k.slice(); iconesDepois(); } sincronizar(); salvar(); desenhar(); };
+$('cor1').oninput = $('cor2').oninput = () => { G.cores = [$('cor1').value, $('cor2').value]; salvar(); paleta(); desenhar(); iconesDepois(); };
 $('nome').oninput = () => { G.nome = $('nome').value.slice(0, 40); salvar(); titulo(); };
 
 /* ---------------- código do parque ---------------- */
@@ -665,5 +771,5 @@ $('bApres').onclick = async () => {
 };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('apres')) { document.body.classList.remove('apres'); $('bApres').textContent = 'Modo apresentação'; desenhar(); } });
 
-sincronizar(); if (iniciar3D()) ligarEventos(); desenhar();
+sincronizar(); if (iniciar3D()) { ligarEventos(); gerarIcones(); } desenhar();
 })();

@@ -114,3 +114,4 @@ body.apres .resumo-apres{display:grid;grid-template-columns:repeat(auto-fit,minm
 @media(max-width:720px){.centro{order:-1}}
 body.apres #cena{height:calc(100vh - 220px)}
 @media(max-width:720px){#cena{height:340px}.cam-ctrl{max-width:100%;left:8px;right:8px;top:auto;bottom:8px;justify-content:center}.cam-ctrl button{min-height:36px;font-size:14px;padding:2px 8px}}
+.peca img{width:48px;height:48px;display:block}
