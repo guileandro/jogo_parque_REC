@@ -15,7 +15,7 @@ Não precisa de servidor nem de banco de dados. O parque fica salvo no próprio 
 - **13 arenas:** Estádio, Piscina, Ginásio, Quadra, Campo de futebol, Velódromo, Tênis, Vôlei de praia, Pista de skate, Tiro com arco, Vila Olímpica, Centro de imprensa e Estacionamento.
 - **17 decorações:** Árvore, Palmeira, Arbusto, Flores, Lago, Banco, Lixeira, Poste de luz, Bicicletário, Quiosque, Bandeira, Fonte, Totem, Telão, Anéis olímpicos e Pira olímpica.
 - **Uma peça por vez:** depois de colocar uma peça, o jogo volta para a ferramenta **Mover** (a mãozinha). Para colocar outra, escolha a peça de novo na lista.
-- **Cada peça pode ser** arrastada, aumentada ou diminuída (largura e comprimento), girada, duplicada, renomeada e removida.
+- **Cada peça pode ser** arrastada, girada, duplicada, renomeada e removida. O tamanho é digitado em metros (largura e comprimento, com vírgula se quiser), ou mudado de 10 em 10 m com os botões − e +. Arenas têm no mínimo 20 m; decorações, 5 m.
 - **País e cores da bandeira** digitáveis: bandeiras e totens usam as cores escolhidas.
 - **Caminhos:** para cada caminho, o jogo mostra a distância, o ponto médio e a equação da reta, e avisa quando há caminhos paralelos ou perpendiculares.
 - **Orçamento:** mostra quanto custa o parque inteiro, sem limite de gasto. As arenas custam por m² e as decorações, por peça.

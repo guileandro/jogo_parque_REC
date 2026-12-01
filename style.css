@@ -76,7 +76,8 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{color:var(--soft);font-weight:600;font-size:13px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .tam{display:flex;align-items:center;gap:6px;margin:6px 0}
-.tam span:first-child{min-width:110px}
+.tam label{min-width:96px}
+.tam input{width:84px;min-height:40px;font-size:16px;text-align:right;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .tam button{min-width:44px;padding:4px 0}
 .tam b{min-width:24px;text-align:center}
 .linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}

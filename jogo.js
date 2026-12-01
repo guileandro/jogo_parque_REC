@@ -674,6 +674,7 @@ function titulo() {
   $('titulo').textContent = G.nome || 'Parque Olímpico';
   $('titulo').title = (G.nome || 'Parque Olímpico') + (G.pais ? ' – ' + G.pais : '') + ' · cada quadradinho tem 10 m × 10 m';
 }
+const minM = o => isA(o.t) ? 20 : 5;   // medida mínima em metros
 function painelPeca() {
   const o = G.items.find(p => p.id === selId), el = $('p-peca');
   if (!o && selCam !== null) {
@@ -698,8 +699,9 @@ function painelPeca() {
   const lig = G.paths.filter(([a, b]) => a === o.id || b === o.id).map(([a, b]) => { const ot = G.items.find(p => p.id === (a === o.id ? b : a)); return ot ? `<tr><td>até ${esc(nm(ot))}</td><td class="n">${f(dist(c, ctr(ot)), 1)} m</td></tr>` : ''; }).join('');
   el.innerHTML = `<h3>${esc(nm(o))}</h3>
     <label style="display:block">Nome no mapa<input type="text" id="pNome" maxlength="30" value="${esc(o.nome || '')}" placeholder="${esc(k.x ? 'Escreva o nome' : k.n)}" style="width:100%"></label>
-    <div class="tam"><span>Largura</span><button data-sz="w-1" aria-label="Diminuir largura">−</button><b>${o.w}</b><button data-sz="w1" aria-label="Aumentar largura">+</button><span class="nota">${f(o.w * M)} m</span></div>
-    <div class="tam"><span>Comprimento</span><button data-sz="h-1" aria-label="Diminuir comprimento">−</button><b>${o.h}</b><button data-sz="h1" aria-label="Aumentar comprimento">+</button><span class="nota">${f(o.h * M)} m</span></div>
+    <div class="tam"><label for="pW">Largura</label><button data-sz="w-1" aria-label="Diminuir largura">−</button><input type="text" id="pW" inputmode="decimal" value="${f(o.w * M, 1)}"><span>m</span><button data-sz="w1" aria-label="Aumentar largura">+</button></div>
+    <div class="tam"><label for="pH">Comprimento</label><button data-sz="h-1" aria-label="Diminuir comprimento">−</button><input type="text" id="pH" inputmode="decimal" value="${f(o.h * M, 1)}"><span>m</span><button data-sz="h1" aria-label="Aumentar comprimento">+</button></div>
+    <p class="nota">Digite a medida em metros (pode ter vírgula) ou use − e + para mudar de 10 em 10 m.</p>
     <table><tbody><tr><td>Centro (quadradinhos)</td><td class="n">(${f(c.x)}; ${f(c.y)})</td></tr>
     <tr><td>Medidas</td><td class="n">${f(o.w * M)} m × ${f(o.h * M)} m</td></tr>
     <tr><td>Área</td><td class="n">${f(o.w * o.h * M * M)} m²</td></tr>
@@ -707,13 +709,20 @@ function painelPeca() {
     <tr><td>Custo</td><td class="n">${brl(custo(o))}</td></tr>${lig}</tbody></table>
     <div class="linha"><button id="pGirar">Girar</button><button id="pDup">Duplicar</button><button id="pDel">Remover</button></div>`;
   $('pNome').oninput = e => { o.nome = e.target.value.slice(0, 30); salvar(); redesenharDepois(); };
-  el.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => {
-    const d = b.dataset.sz, dim = d[0], v = +d.slice(1), t = {...o};
-    t[dim] = Math.max(1, Math.min(dim === 'w' ? XM : YM, t[dim] + v));
+  const mudar = (dim, metros) => {
+    if (!isFinite(metros)) { msg('Digite um número.'); paineis(); return; }
+    const lim = dim === 'w' ? XM * M : YM * M, m = Math.max(minM(o), Math.min(lim, Math.round(metros * 10) / 10));
+    const t = {...o}; t[dim] = m / M;
     if (t.x + t.w > XM) t.x = XM - t.w; if (t.y + t.h > YM) t.y = YM - t.h;
-    if (t[dim] === o[dim]) return;
-    if (overl(t, o.id)) { msg('Não há espaço para aumentar aqui: mova a peça antes.'); return; }
+    if (Math.abs(t[dim] - o[dim]) < 1e-9) { paineis(); return; }
+    if (overl(t, o.id)) { msg('Não há espaço para esse tamanho aqui: mova a peça ou as vizinhas antes.'); paineis(); return; }
+    if (m !== metros) msg(`Medida ajustada para ${f(m, 1)} m (mínimo ${minM(o)} m e máximo ${lim} m).`);
     marcar(); Object.assign(o, t); salvar(); desenhar();
+  };
+  el.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { const dim = b.dataset.sz[0], v = +b.dataset.sz.slice(1); mudar(dim, o[dim] * M + v * 10); });
+  [['pW', 'w'], ['pH', 'h']].forEach(([id, dim]) => {
+    const i = $(id), ler = () => mudar(dim, parseFloat(String(i.value).replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')));
+    i.onchange = ler; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ler(); } };
   });
   $('pGirar').onclick = () => { const t = {...o, w: o.h, h: o.w}; if (t.x + t.w > XM) t.x = XM - t.w; if (t.y + t.h > YM) t.y = YM - t.h; if (overl(t, o.id)) { msg('Não há espaço para girar aqui.'); return; } marcar(); Object.assign(o, t); salvar(); desenhar(); };
   $('pDel').onclick = remover;
@@ -820,7 +829,8 @@ function lerCodigo(txt) {
   (Array.isArray(d.i) ? d.i : []).slice(0, 600).forEach(a => {
     if (!Array.isArray(a) || !KIND[a[0]]) return;
     const [t, x, y, w, h, nome, id] = a;
-    const o = {id: Number.isInteger(id) ? id : items.length + 1, t, x: +x | 0, y: +y | 0, w: Math.max(1, Math.min(XM, +w | 0)), h: Math.max(1, Math.min(YM, +h | 0))};
+    const num = (v, a, b) => Math.max(a, Math.min(b, Math.round((parseFloat(v) || a) * 100) / 100)), mn = isA(t) ? 2 : .5;
+    const o = {id: Number.isInteger(id) ? id : items.length + 1, t, x: num(x, 0, XM), y: num(y, 0, YM), w: num(w, mn, XM), h: num(h, mn, YM)};
     o.x = Math.max(0, Math.min(XM - o.w, o.x)); o.y = Math.max(0, Math.min(YM - o.h, o.y));
     if (str(nome, 30)) o.nome = str(nome, 30);
     if (ids.has(o.id)) return; ids.add(o.id); items.push(o);
