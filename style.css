@@ -56,7 +56,7 @@ input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--line
 /* mapa */
 .quadro{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto;touch-action:none}
 .quadro{position:relative;overflow:hidden}
-#cena{width:100%;height:clamp(380px,62vh,760px);touch-action:none;cursor:crosshair}
+#cena{width:100%;height:clamp(380px,62vh,760px);touch-action:none}
 #cena canvas{display:block;width:100%;height:100%}
 .cam-ctrl{position:absolute;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
 .cam-ctrl button{min-height:40px;min-width:40px;padding:4px 10px;background:rgba(255,255,255,.92);color:#16181b;border-color:rgba(0,0,0,.15);font-size:16px}

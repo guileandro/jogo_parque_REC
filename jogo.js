@@ -89,7 +89,7 @@ let palAba = 'A';
 function abaPaleta(a) { palAba = a; $('palA').hidden = a !== 'A'; $('palD').hidden = a !== 'D'; $('abaA').classList.toggle('on', a === 'A'); $('abaD').classList.toggle('on', a === 'D'); $('abaA').setAttribute('aria-selected', a === 'A'); $('abaD').setAttribute('aria-selected', a === 'D'); }
 $('abaA').onclick = () => abaPaleta('A'); $('abaD').onclick = () => abaPaleta('D');
 function setTool(t) {
-  tool = t; camA = null; paleta();
+  tool = t; camA = null; paleta(); cursor();
   msg(t === 'cam' ? 'Toque em duas peças para ligar com um caminho.' : t === 'sel' ? '' : 'Toque no mapa para colocar: ' + KIND[t].n + '.');
   desenhar();
 }
@@ -512,6 +512,15 @@ function pecaEm(e) {
   for (const h of hits) { const id = h.object.userData.id; if (id !== undefined) { const o = G.items.find(p => p.id === id); if (o) return o; } }
   return null;
 }
+
+/* cursores: mãozinha (Mover), ruazinha (Caminho) e martelinho (construir) */
+const svgCur = (svg, x, y, alt) => `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${x} ${y}, ${alt}`;
+const CUR_RUA = svgCur('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g transform="rotate(-35 16 16)"><rect x="4" y="11" width="24" height="10" rx="2" fill="#4a4f55" stroke="#fff" stroke-width="1.5"/><rect x="6" y="15.2" width="4" height="1.6" fill="#fff"/><rect x="14" y="15.2" width="4" height="1.6" fill="#fff"/><rect x="22" y="15.2" width="4" height="1.6" fill="#fff"/></g><circle cx="3" cy="3" r="2.5" fill="#c43d2b" stroke="#fff"/></svg>', 3, 3, 'crosshair');
+const CUR_MARTELO = svgCur('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g transform="rotate(-40 16 16)"><rect x="14" y="10" width="4" height="20" rx="1.5" fill="#a86b3c" stroke="#5a3a1e" stroke-width="1"/><rect x="7" y="4" width="18" height="7" rx="1.5" fill="#8a9099" stroke="#3f444a" stroke-width="1"/><rect x="7" y="4" width="4" height="7" fill="#6d737b"/></g></svg>', 6, 4, 'copy');
+function cursor() {
+  if (!R) return;
+  R.domElement.style.cursor = tool === 'cam' ? CUR_RUA : tool !== 'sel' ? CUR_MARTELO : drag ? 'grabbing' : 'grab';
+}
 function ligarEventos() {
   const el = R.domElement;
   el.addEventListener('pointerdown', e => {
@@ -522,7 +531,7 @@ function ligarEventos() {
       if (camA !== hit.id && !G.paths.some(([a, b]) => (a === camA && b === hit.id) || (a === hit.id && b === camA))) { marcar(); G.paths.push([camA, hit.id]); salvar(); }
       camA = null; desenhar(); return;
     }
-    if (hit && tool === 'sel') { selId = hit.id; drag = {id: hit.id, dx: cx - hit.x, dy: cy - hit.y, moved: false, antes: JSON.stringify(G)}; el.setPointerCapture(e.pointerId); mostrarAba('peca'); desenhar(); return; }
+    if (hit && tool === 'sel') { selId = hit.id; drag = {id: hit.id, dx: cx - hit.x, dy: cy - hit.y, moved: false, antes: JSON.stringify(G)}; el.setPointerCapture(e.pointerId); cursor(); mostrarAba('peca'); desenhar(); return; }
     const dentro = cx >= 0 && cy >= 0 && cx <= XM && cy <= YM;
     if (tool === 'sel') { if (selId !== null) { selId = null; desenhar(); } return; }
     if (!dentro) return;
@@ -530,7 +539,7 @@ function ligarEventos() {
     o.x = Math.max(0, Math.min(XM - o.w, o.x)); o.y = Math.max(0, Math.min(YM - o.h, o.y));
     if (overl(o)) { msg('Esse lugar já está ocupado. Escolha outro lugar.'); return; }
     marcar(); G.items.push(o); G.next++; selId = o.id; salvar();
-    tool = 'sel'; paleta(); mostrarAba('peca'); desenhar();
+    tool = 'sel'; paleta(); cursor(); mostrarAba('peca'); desenhar();
     msg(k.n + ' colocado(a). Para colocar outra peça, escolha de novo na lista.');
   });
   el.addEventListener('pointermove', e => {
@@ -542,7 +551,8 @@ function ligarEventos() {
     t.x = Math.max(0, Math.min(XM - t.w, t.x)); t.y = Math.max(0, Math.min(YM - t.h, t.y));
     if ((t.x !== o.x || t.y !== o.y) && !overl(t, o.id)) { o.x = t.x; o.y = t.y; drag.moved = true; desenhar3D(); }
   });
-  const fim = () => { if (drag && drag.moved) { undo.push(drag.antes); redo = []; salvar(); paineis(); } drag = null; };
+  const fim = () => { if (drag && drag.moved) { undo.push(drag.antes); redo = []; salvar(); paineis(); } drag = null; cursor(); };
+  cursor();
   el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
 }
 
