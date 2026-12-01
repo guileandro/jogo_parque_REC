@@ -84,6 +84,9 @@ function paleta() {
   $('tSel').classList.toggle('on', tool === 'sel');
   $('tCam').classList.toggle('on', tool === 'cam');
 }
+let palAba = 'A';
+function abaPaleta(a) { palAba = a; $('palA').hidden = a !== 'A'; $('palD').hidden = a !== 'D'; $('abaA').classList.toggle('on', a === 'A'); $('abaD').classList.toggle('on', a === 'D'); $('abaA').setAttribute('aria-selected', a === 'A'); $('abaD').setAttribute('aria-selected', a === 'D'); }
+$('abaA').onclick = () => abaPaleta('A'); $('abaD').onclick = () => abaPaleta('D');
 function setTool(t) {
   tool = t; camA = null; paleta();
   msg(t === 'cam' ? 'Toque em duas peças para ligar com um caminho.' : t === 'sel' ? '' : 'Toque no mapa para colocar: ' + KIND[t].n + '.');
@@ -95,7 +98,7 @@ function setTool(t) {
 const cena = $('cena');
 let luzesPoste = 0;
 let R = null, S, CAM, ORTO, ray, chao, raiz, chamas = [], luzesNoite = [], luzSol, luzCeu;
-const cam = {az: 0, pol: 0.78, dist: 42, alvo: {x: XM / 2, z: -YM / 2}, topo: false};
+const cam = {az: 0, pol: 0.72, dist: 40.5, alvo: {x: XM / 2, z: -YM / 2 + .8}, topo: false};
 const ALT = {estadio: 1, piscina: .35, ginasio: 2.2, quadra: .2, vila: 2.6, arenaX: 1.2, futebol: .3, velodromo: 1, tenis: .4, praia: .7, skate: .7, arco: .8, imprensa: 2.6, estac: .5};
 const mats = {};
 const mat = (cor, extra = {}) => { const k = cor + JSON.stringify(extra); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial({color: cor, roughness: .85, ...extra})); };
@@ -172,7 +175,7 @@ function modelo(o, cc, icone = false) {
     if (W >= D) { g.add(box(lw, .01, D - 2 * b, mat('#fff'), 0, y, 0)); [-1, 1].forEach(s => { g.add(cil(.04, .04, 1, mat('#555'), s * (W / 2 - .1), 0, 0, 8), box(.04, .3, .4, mat('#fff'), s * (W / 2 - .18), .85, 0)); }); }
     else { g.add(box(W - 2 * b, .01, lw, mat('#fff'), 0, y, 0)); [-1, 1].forEach(s => { g.add(cil(.04, .04, 1, mat('#555'), 0, 0, s * (D / 2 - .1), 8), box(.4, .3, .04, mat('#fff'), 0, .85, s * (D / 2 - .18))); }); }
   } else if (t === 'vila') {
-    g.add(box(W, .1, D, mat('#c9d4c2')));
+    g.add(box(W, .1, D, mat('#6fb35a')));
     const cores = ['#f4c95d', '#ef8d6b', '#8ecae6', '#b5d99c', '#d7b8f3', '#f6a5c0'];
     const nx = Math.max(1, Math.round(W / 1.7)), nz = Math.max(1, Math.round(D / 1.7)), sx = W / nx, sz = D / nz;
     let k = 0;
@@ -352,7 +355,7 @@ function construirCena() {
   Object.assign(luzSol.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 80}); luzSol.shadow.bias = -.0006;
   S.add(luzSol, luzSol.target);
   // terreno
-  const fora = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat('#93c47d')); fora.rotation.x = -Math.PI / 2; fora.position.set(XM / 2, -.02, -YM / 2); fora.receiveShadow = true; S.add(fora);
+  const fora = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat('#b7bbb6')); fora.rotation.x = -Math.PI / 2; fora.position.set(XM / 2, -.02, -YM / 2); fora.receiveShadow = true; S.add(fora);
   chao = new THREE.Mesh(new THREE.PlaneGeometry(XM, YM), mat('#c3e6ad')); chao.rotation.x = -Math.PI / 2; chao.position.set(XM / 2, 0, -YM / 2); chao.receiveShadow = true; S.add(chao);
   const pts = [];
   for (let i = 0; i <= XM; i++) pts.push(i, .005, 0, i, .005, -YM);
@@ -364,12 +367,54 @@ function construirCena() {
   for (let j = 0; j <= YM; j += 5) p5.push(0, .008, -j, XM, .008, -j);
   const g5 = new THREE.BufferGeometry(); g5.setAttribute('position', new THREE.Float32BufferAttribute(p5, 3));
   S.add(new THREE.LineSegments(g5, new THREE.LineBasicMaterial({color: '#ffffff', transparent: true, opacity: .9})));
-  // meio-fio em volta do parque
-  const mf = mat('#d8d2c4');
-  S.add(box(XM + .4, .15, .2, mf, XM / 2, 0, .1), box(XM + .4, .15, .2, mf, XM / 2, 0, -YM - .1), box(.2, .15, YM, mf, -.1, 0, -YM / 2), box(.2, .15, YM, mf, XM + .1, 0, -YM / 2));
+  cidade();
   raiz = new THREE.Group(); S.add(raiz);
 }
 
+
+/* cidade em volta do parque: muro, rua, calçada e prédios (só cenário) */
+let janelasCidade = [];
+function cidade() {
+  let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  const muro = mat('#e6dccb'), topo = mat('#c9bba3'), H = .7, E = .3;
+  // muro com portão na frente
+  const porta = [XM / 2 - 2, XM / 2 + 2];
+  S.add(box(porta[0] + E, H, E, muro, (porta[0] - E) / 2, 0, E / 2), box(XM - porta[1] + E, H, E, muro, (porta[1] + XM + E) / 2, 0, E / 2));
+  S.add(box(XM + 2 * E, H, E, muro, XM / 2, 0, -YM - E / 2), box(E, H, YM, muro, -E / 2, 0, -YM / 2), box(E, H, YM, muro, XM + E / 2, 0, -YM / 2));
+  [[XM / 2, E / 2, XM + 2 * E, E], [XM / 2, -YM - E / 2, XM + 2 * E, E]].forEach(([x, z, w, d], i) => { if (i === 0) { S.add(box(porta[0] + E, .08, E + .06, topo, (porta[0] - E) / 2, H, E / 2), box(XM - porta[1] + E, .08, E + .06, topo, (porta[1] + XM + E) / 2, H, E / 2)); } else S.add(box(w, .08, d + .06, topo, x, H, z)); });
+  S.add(box(E + .06, .08, YM, topo, -E / 2, H, -YM / 2), box(E + .06, .08, YM, topo, XM + E / 2, H, -YM / 2));
+  [porta[0], porta[1]].forEach(x => S.add(box(.5, 1.3, .5, mat('#b8a888'), x, 0, E / 2), box(.6, .1, .6, topo, x, 1.3, E / 2)));
+  // calçada e rua em volta
+  const cal = mat('#d6d2c8'), rua = mat('#4a4f55'), faixa = mat('#f2f2f2');
+  const anel = (m, d0, d1, y) => { const w = XM + 2 * d1, d = YM + 2 * d1, e = d1 - d0;
+    [[XM / 2, d1 - e / 2, w, e], [XM / 2, -YM - d1 + e / 2, w, e]].forEach(([x, z, ww, dd]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(ww, .02, dd), m); p.position.set(x, y, z); p.receiveShadow = true; S.add(p); });
+    [[-d1 + e / 2], [XM + d1 - e / 2]].forEach(([x]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(e, .02, YM + 2 * d0), m); p.position.set(x, y, -YM / 2); p.receiveShadow = true; S.add(p); }); };
+  anel(cal, .3, 1.5, .0); anel(rua, 1.5, 4.5, -.005); anel(cal, 4.5, 6, .0);
+  for (let x = -4; x <= XM + 4; x += 2) { S.add(box(1, .01, .1, faixa, x, .01, 3)); S.add(box(1, .01, .1, faixa, x, .01, -YM - 3)); }
+  for (let z = -YM - 3; z <= 3; z += 2) { S.add(box(.1, .01, 1, faixa, -3, .01, z)); S.add(box(.1, .01, 1, faixa, XM + 3, .01, z)); }
+  // árvores da calçada
+  const copa = mat('#3d8f4a', {flatShading: true}), tronco = mat('#7a4e2d');
+  const arv = (x, z) => { S.add(cil(.06, .08, .5, tronco, x, 0, z, 6)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 0), copa); c.position.set(x, .85, z); c.castShadow = true; S.add(c); };
+  for (let x = -1; x <= XM + 1; x += 3) { arv(x, .9); arv(x, -YM - .9); }
+  for (let z = -YM; z <= 0; z += 3) { arv(-.9, z); arv(XM + .9, z); }
+  // prédios
+  janelasCidade = [];
+  const cores = ['#d9d4c7', '#c7cfd6', '#e7d3b5', '#b9c6d3', '#d8c3c0', '#c3d3c1', '#9fb3c8', '#e0e0dc'];
+  const predio = (x, z, w, d, h) => {
+    const tx = janelas().clone(); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(w * 1.2)), Math.max(1, Math.round(h * 1.2)));
+    const m = new THREE.MeshStandardMaterial({color: cores[Math.floor(rnd() * cores.length)], map: tx, roughness: .85, emissiveMap: tx, emissive: '#000000'});
+    janelasCidade.push(m);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, h / 2, z); S.add(b);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(w + .1, .15, d + .1), mat('#6b6f75')); t.position.set(x, h + .07, z); S.add(t);
+    if (rnd() < .25) S.add(cil(.03, .03, 1.2, mat('#888'), x + w * .2, h, z, 6));
+  };
+  const quadra = (x0, x1, z0, z1, hMin, hMax) => {
+    for (let x = x0; x < x1;) { const w = 2 + rnd() * 2.5; for (let z = z0; z > z1;) { const d = 2 + rnd() * 2.5, h = hMin + rnd() * (hMax - hMin); predio(x + w / 2, z - d / 2, w * .85, d * .85, h); z -= d + .4; } x += w + .4; }
+  };
+  quadra(-22, XM + 22, -YM - 6.5, -YM - 30, 2.5, 11);           // fundo
+  quadra(-22, -6.5, 6, -YM - 6.5, 2, 8);                        // esquerda
+  quadra(XM + 6.5, XM + 22, 6, -YM - 6.5, 2, 8);                 // direita
+}
 function iniciar3D() {
   try {
     R = new THREE.WebGLRenderer({antialias: true});
@@ -423,6 +468,8 @@ function desenhar3D() {
   limpar(raiz); S.remove(raiz); raiz = new THREE.Group(); S.add(raiz); chamas = []; luzesPoste = 0;
   // dia e noite
   S.background = new THREE.Color(noite ? '#0f1830' : '#bfe3f5');
+  S.fog = new THREE.Fog(noite ? '#0f1830' : '#bfe3f5', 55, 125);
+  janelasCidade.forEach(m => { m.emissive.set(noite ? '#ffd27a' : '#000000'); m.emissiveIntensity = noite ? .55 : 0; });
   luzSol.intensity = noite ? .25 : 2.2; luzCeu.intensity = noite ? .35 : 1.1; luzCeu.color.set(noite ? '#9fb4ff' : '#ffffff');
   // eixos
   if (eixos) {
@@ -569,7 +616,7 @@ function desafios() {
     [areaAr >= .15 && areaAr <= .35, `As arenas ocupam entre 15% e 35% do parque (agora: ${f(100 * areaAr, 1)}%).`],
     [n('arvore') >= 10, `Plante pelo menos 10 árvores (${n('arvore')}/10).`],
     [dec >= 20, `Use pelo menos 20 decorações (${dec}/20).`],
-    [it.length > 0 && gasto <= ORCAMENTO, `Fique dentro do orçamento de ${brl(ORCAMENTO)}.`]
+    [new Set(it.filter(o => !isA(o.t)).map(o => o.t)).size >= 8, `Use pelo menos 8 tipos diferentes de decoração (${new Set(it.filter(o => !isA(o.t)).map(o => o.t)).size}/8).`]
   ];
 }
 
@@ -656,13 +703,11 @@ function painelDes() {
 function painelOrc() {
   const grupos = {};
   G.items.forEach(o => { const k = nm(o); grupos[k] = grupos[k] || {n: 0, v: 0, a: isA(o.t)}; grupos[k].n++; grupos[k].v += custo(o); });
-  const gasto = G.items.reduce((t, o) => t + custo(o), 0), pct = gasto / ORCAMENTO;
-  $('p-orc').innerHTML = `<h3>Orçamento</h3><p>Gasto: <b>${brl(gasto)}</b> de ${brl(ORCAMENTO)} (${f(100 * pct, 1)}%)</p>
-    <div class="barra${pct > 1 ? ' estourou' : ''}"><i style="width:${Math.min(100, 100 * pct)}%"></i></div>
-    <p class="nota">${pct > 1 ? 'Passou do orçamento em ' + brl(gasto - ORCAMENTO) + '. Diminua ou remova alguma arena.' : 'Sobram ' + brl(ORCAMENTO - gasto) + '.'} As arenas custam por m² de área; as decorações, por peça.</p>
+  const gasto = G.items.reduce((t, o) => t + custo(o), 0), arenas = G.items.filter(o => isA(o.t)).reduce((t, o) => t + custo(o), 0);
+  $('p-orc').innerHTML = `<h3>Orçamento</h3><p class="medalha">${brl(gasto)}</p><p class="nota">Valor total do parque. Arenas: ${brl(arenas)} · Decorações: ${brl(gasto - arenas)}. As arenas custam por m² de área; as decorações, por peça.</p>
     <table><thead><tr><th>Peça</th><th>Qtd.</th><th>Custo</th></tr></thead><tbody>` +
     Object.entries(grupos).sort((a, b) => b[1].v - a[1].v).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${brl(v.v)}</td></tr>`).join('') + `</tbody></table>
-    <p class="nota">Preços por m²: ${Object.keys(KIND).filter(isA).map(t => KIND[t].n.replace('Criar arena', 'arena criada') + ' R$ ' + f(KIND[t].c)).join(' · ')}.</p>`;
+    <p class="nota">Preços por m²: ${Object.keys(KIND).filter(t => isA(t) && !KIND[t].oculta).map(t => KIND[t].n + ' R$ ' + f(KIND[t].c)).join(' · ')}.</p>`;
 }
 function apresResumo() {
   const ar = G.items.filter(p => isA(p.t)), area = ar.reduce((t, p) => t + p.w * p.h * M * M, 0);

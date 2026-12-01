@@ -32,8 +32,12 @@
 
 <main class="jogo">
   <aside class="paleta card" id="paleta">
-    <h2>Arenas</h2><div class="pecas" id="palA"></div>
-    <h2>Decorações</h2><div class="pecas" id="palD"></div>
+    <div class="pal-abas" role="tablist" aria-label="Escolha o tipo de peça">
+      <button role="tab" id="abaA" class="on" aria-selected="true">Arenas</button>
+      <button role="tab" id="abaD" aria-selected="false">Decorações</button>
+    </div>
+    <div class="pecas" id="palA" role="tabpanel"></div>
+    <div class="pecas" id="palD" role="tabpanel" hidden></div>
     <h2>Ferramentas</h2>
     <div class="pecas">
       <button class="peca on" id="tSel"><span class="ic">✋</span>Mover</button>

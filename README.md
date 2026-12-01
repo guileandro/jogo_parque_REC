@@ -2,7 +2,7 @@
 
 Jogo para montar o Parque Olímpico de um país-sede, feito para a Reconstrução Final de Matemática do 3º ano (Festival Olímpico dos Países-Sede).
 
-As peças do parque são em **3D**, vistas de cima por uma câmera fixa. Há também o **modo noite**, com a pira acesa, as luzes dos postes e as janelas iluminadas.
+As peças do parque são em **3D**, vistas de cima por uma câmera fixa. O parque fica cercado por um muro, com a rua e os prédios da cidade em volta. Há também o **modo noite**, com a pira acesa, as luzes dos postes e as janelas iluminadas.
 
 Os estudantes colocam arenas e decorações numa malha de 30 × 20 quadradinhos (cada um vale 10 m × 10 m), ligam as peças com caminhos e cumprem desafios de matemática: distâncias, ponto médio, equação da reta, retas paralelas e perpendiculares, áreas, porcentagens e orçamento.
 
@@ -18,7 +18,7 @@ Não precisa de servidor nem de banco de dados. O parque fica salvo no próprio 
 - **Cada peça pode ser** arrastada, aumentada ou diminuída (largura e comprimento), girada, duplicada, renomeada e removida.
 - **País e cores da bandeira** digitáveis: bandeiras e totens usam as cores escolhidas.
 - **Caminhos:** para cada caminho, o jogo mostra a distância, o ponto médio e a equação da reta, e avisa quando há caminhos paralelos ou perpendiculares.
-- **Orçamento de R$ 40 milhões:** as arenas custam por m² e as decorações, por peça.
+- **Orçamento:** mostra quanto custa o parque inteiro, sem limite de gasto. As arenas custam por m² e as decorações, por peça.
 - **12 desafios** com medalhas: bronze (4), prata (8) e ouro (todos).
 - **Modo apresentação:** tela cheia com o mapa grande e os números principais do parque.
 - **Desfazer e refazer** (também com Ctrl+Z / Ctrl+Shift+Z). Com uma peça selecionada, as setas do teclado movem a peça e Delete remove.
