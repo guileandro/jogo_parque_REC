@@ -4,11 +4,13 @@ Jogo para montar o Parque Olímpico de um país-sede, feito para a Reconstruçã
 
 As peças do parque são em **3D**, vistas de cima por uma câmera fixa. O parque fica cercado por um muro, com a rua e os prédios da cidade em volta. Há também o **modo noite**, com a pira acesa, as luzes dos postes e as janelas iluminadas.
 
-Os estudantes colocam arenas e decorações numa malha de 30 × 20 quadradinhos (cada um vale 10 m × 10 m), ligam as peças com caminhos e cumprem desafios de matemática: distâncias, ponto médio, equação da reta, retas paralelas e perpendiculares, áreas, porcentagens e orçamento.
+Os estudantes escolhem o tamanho do parque (de 100 m a 800 m de largura e de 100 m a 600 m de comprimento, de 10 em 10 m), colocam arenas e decorações numa malha de quadradinhos de 10 m × 10 m, ligam as peças com caminhos e cumprem desafios de matemática: distâncias, ponto médio, equação da reta, retas paralelas e perpendiculares, áreas, porcentagens e orçamento.
 
 Não precisa de servidor nem de banco de dados. O parque fica salvo no próprio aparelho e pode ser levado para outro computador pelo **código do parque** ou por um **arquivo .txt**.
 
 ## O que tem no jogo
+
+- **Tamanho do parque:** começa com 300 m × 200 m e pode ser mudado no botão com as medidas, no topo da tela. O tamanho vai junto no código salvo.
 
 - **Opções:** eixos e coordenadas, medidas dos caminhos, nomes das arenas e **modo noite**.
 

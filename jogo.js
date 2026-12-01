@@ -13,7 +13,9 @@ const store = {
 };
 
 /* ---------------- regras do jogo ---------------- */
-const XM = 30, YM = 20, M = 10;            // malha 30 × 20 quadradinhos de 10 m
+let XM = 30, YM = 20; const M = 10;        // malha (em quadradinhos de 10 m); o tamanho do parque é escolhido pelo aluno
+const LIM = {xMin: 100, xMax: 800, yMin: 100, yMax: 600};   // limites do parque, em metros
+const esc3 = () => Math.max(XM / 30, YM / 20);              // fator de escala da câmera e dos rótulos
 const ORCAMENTO = 40e6;                    // R$ 40 milhões
 const U = 30, ML = 38, MB = 32, MT = 12, MR = 12;  // desenho (unidades do viewBox)
 const VW = ML + XM * U + MR, VH = MT + YM * U + MB;
@@ -64,6 +66,7 @@ const exemplo = () => ({pais: 'Brasil', cores: FLAG.Brasil.slice(), nome: '', it
   {id: 5, t: 'arvore', x: 5, y: 15, w: 1, h: 1}, {id: 6, t: 'flores', x: 4, y: 14, w: 1, h: 1}], paths: [[2, 1], [1, 3]], next: 7});
 const primeiraVez = !store.get(KEY, null);
 let G = store.get(KEY, null) || exemplo();
+XM = G.X || 30; YM = G.Y || 20;
 let undo = [], redo = [], tool = 'sel', selId = null, selCam = null, camA = null, drag = null, aba = 'peca';
 const cores = () => G.cores || FLAG[G.pais] || FLAG.Brasil;
 const nm = o => o.nome || KIND[o.t].n;
@@ -100,6 +103,8 @@ const cena = $('cena');
 let luzesPoste = 0;
 let R = null, S, CAM, ORTO, ray, chao, raiz, chamas = [], luzesNoite = [], luzSol, luzCeu;
 const cam = {az: 0, pol: 0.7, dist: 38.5, alvo: {x: XM / 2, z: -YM / 2 + .8}, topo: false};
+function ajustarCamera() { const k = esc3(); cam.dist = 38.5 * k; cam.alvo = {x: XM / 2, z: -YM / 2 + .8 * k}; }
+ajustarCamera();
 const ALT = {estadio: 1, piscina: .35, ginasio: 2.2, quadra: .2, vila: 2.6, arenaX: 1.2, futebol: .3, velodromo: 1, tenis: .4, praia: .7, skate: .7, arco: .8, imprensa: 2.6, estac: .5};
 const mats = {};
 const mat = (cor, extra = {}) => { const k = cor + JSON.stringify(extra); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial({color: cor, roughness: .85, ...extra})); };
@@ -344,6 +349,7 @@ function modelo(o, cc, icone = false) {
   return g;
 }
 
+const passo = () => 5 * Math.ceil(esc3());
 function construirCena() {
   S = new THREE.Scene();
   CAM = new THREE.PerspectiveCamera(38, 1, .1, 400);
@@ -351,9 +357,10 @@ function construirCena() {
   ray = new THREE.Raycaster();
   luzCeu = new THREE.HemisphereLight('#ffffff', '#6d8f5a', 1.1); S.add(luzCeu);
   luzSol = new THREE.DirectionalLight('#fff4e0', 2.2);
-  luzSol.position.set(XM / 2 - 14, 30, -YM / 2 + 18); luzSol.target.position.set(XM / 2, 0, -YM / 2);
+  const k = esc3(), ext = Math.max(XM, YM) * .8;
+  luzSol.position.set(XM / 2 - 14 * k, 30 * k, -YM / 2 + 18 * k); luzSol.target.position.set(XM / 2, 0, -YM / 2);
   luzSol.castShadow = true; luzSol.shadow.mapSize.set(2048, 2048);
-  Object.assign(luzSol.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 80}); luzSol.shadow.bias = -.0006;
+  Object.assign(luzSol.shadow.camera, {left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 80 * k}); luzSol.shadow.camera.updateProjectionMatrix(); luzSol.shadow.bias = -.0006;
   S.add(luzSol, luzSol.target);
   // terreno
   const fora = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat('#b7bbb6')); fora.rotation.x = -Math.PI / 2; fora.position.set(XM / 2, -.02, -YM / 2); fora.receiveShadow = true; S.add(fora);
@@ -364,8 +371,9 @@ function construirCena() {
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   S.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({color: '#ffffff', transparent: true, opacity: .45})));
   const p5 = [];
-  for (let i = 0; i <= XM; i += 5) p5.push(i, .008, 0, i, .008, -YM);
-  for (let j = 0; j <= YM; j += 5) p5.push(0, .008, -j, XM, .008, -j);
+  const pp = passo();
+  for (let i = 0; i <= XM; i += pp) p5.push(i, .008, 0, i, .008, -YM);
+  for (let j = 0; j <= YM; j += pp) p5.push(0, .008, -j, XM, .008, -j);
   const g5 = new THREE.BufferGeometry(); g5.setAttribute('position', new THREE.Float32BufferAttribute(p5, 3));
   S.add(new THREE.LineSegments(g5, new THREE.LineBasicMaterial({color: '#ffffff', transparent: true, opacity: .9})));
   cidade();
@@ -414,6 +422,22 @@ function cidade() {
   quadra(-22, XM + 22, -YM - 6.5, -YM - 30, 2.5, 11);           // fundo
   quadra(-22, -6.5, 6, -YM - 6.5, 2, 8);                        // esquerda
   quadra(XM + 6.5, XM + 22, 6, -YM - 6.5, 2, 8);                 // direita
+}
+function reconstruir() {
+  if (!R) return;
+  S.traverse(n => { if (n.geometry) n.geometry.dispose(); }); janelasCidade.forEach(m => { if (m.map) m.map.dispose(); });
+  construirCena(); ajustarCamera(); redimensionar();
+}
+function conferirTamanho() { const x = G.X || 30, y = G.Y || 20; if (x !== XM || y !== YM) { XM = x; YM = y; reconstruir(); } }
+function aplicarTamanho(lm, cm) {
+  if (!isFinite(lm) || !isFinite(cm)) { msg('Digite a largura e o comprimento do parque em metros.'); return; }
+  const r10 = v => Math.round(v / 10) * 10;
+  const L = Math.max(LIM.xMin, Math.min(LIM.xMax, r10(lm))), C = Math.max(LIM.yMin, Math.min(LIM.yMax, r10(cm)));
+  const fora = G.items.filter(o => o.x + o.w > L / M + 1e-9 || o.y + o.h > C / M + 1e-9);
+  if (fora.length) { msg(`Não cabe: ${fora.slice(0, 3).map(nm).join(', ')}${fora.length > 3 ? '…' : ''} ficaria fora do parque. Mova ou diminua essas peças antes.`); paineis(); return; }
+  if (L === XM * M && C === YM * M) { paineis(); return; }
+  marcar(); G.X = L / M; G.Y = C / M; salvar(); conferirTamanho(); sincronizar(); desenhar();
+  msg(`Parque com ${f(L)} m × ${f(C)} m.` + (L !== lm || C !== cm ? ' As medidas foram ajustadas para múltiplos de 10 m, dentro dos limites.' : ''));
 }
 function iniciar3D() {
   try {
@@ -497,14 +521,15 @@ function desenhar3D() {
   limpar(raiz); S.remove(raiz); raiz = new THREE.Group(); S.add(raiz); chamas = []; luzesPoste = 0;
   // dia e noite
   S.background = new THREE.Color(noite ? '#0f1830' : '#bfe3f5');
-  S.fog = new THREE.Fog(noite ? '#0f1830' : '#bfe3f5', 55, 125);
+  S.fog = new THREE.Fog(noite ? '#0f1830' : '#bfe3f5', 55 * esc3(), 125 * esc3());
+  const k = esc3(), pp = passo();
   janelasCidade.forEach(m => { m.emissive.set(noite ? '#ffd27a' : '#000000'); m.emissiveIntensity = noite ? .55 : 0; });
   luzSol.intensity = noite ? .25 : 2.2; luzCeu.intensity = noite ? .35 : 1.1; luzCeu.color.set(noite ? '#9fb4ff' : '#ffffff');
   // eixos
   if (eixos) {
-    for (let i = 0; i <= XM; i += 5) { const s = textoSprite(String(i), {alt: .8}); s.position.set(i, .05, .85); raiz.add(s); }
-    for (let j = 5; j <= YM; j += 5) { const s = textoSprite(String(j), {alt: .8}); s.position.set(-.9, .05, -j); raiz.add(s); }
-    const sx = textoSprite('x', {alt: .6, fundo: '#16181b', cor: '#fff'}); sx.position.set(XM + 1.2, .05, .85); raiz.add(sx);
+    for (let i = 0; i <= XM; i += pp) { const s = textoSprite(String(i), {alt: .8 * k}); s.position.set(i, .05, .85 * k); raiz.add(s); }
+    for (let j = pp; j <= YM; j += pp) { const s = textoSprite(String(j), {alt: .8 * k}); s.position.set(-.9 * k, .05, -j); raiz.add(s); }
+    const sx = textoSprite('x', {alt: .6, fundo: '#16181b', cor: '#fff'}); sx.position.set(XM + 1.2 * k, .05, .85 * k); raiz.add(sx);
     const sy = textoSprite('y', {alt: .6, fundo: '#16181b', cor: '#fff'}); sy.position.set(-.9, .05, -YM - 1); raiz.add(sy);
   }
   portal(cc, noite);
@@ -515,14 +540,14 @@ function desenhar3D() {
     const m = new THREE.Mesh(new THREE.BoxGeometry(L, .04, .6), i === selCam ? new THREE.MeshBasicMaterial({color: '#e0a91b'}) : mat('#e6d8b8')); m.userData.cam = i;
     m.position.set((p.x + q.x) / 2, .03, -(p.y + q.y) / 2); m.rotation.y = Math.atan2(q.y - p.y, q.x - p.x); m.receiveShadow = true; raiz.add(m);
     const l = new THREE.Mesh(new THREE.BoxGeometry(L, .045, .05), mat('#b9a37a')); l.position.copy(m.position); l.rotation.copy(m.rotation); l.userData.cam = i; raiz.add(l);
-    if (med) { const s = textoSprite(f(dist(p, q), 1) + ' m', {fundo: 'rgba(22,24,27,.85)', cor: '#fff', alt: .8}); s.position.set((p.x + q.x) / 2, 1.1, -(p.y + q.y) / 2); raiz.add(s); }
+    if (med) { const s = textoSprite(f(dist(p, q), 1) + ' m', {fundo: 'rgba(22,24,27,.85)', cor: '#fff', alt: .8 * k}); s.position.set((p.x + q.x) / 2, 1.1, -(p.y + q.y) / 2); raiz.add(s); }
   });
   // peças
   G.items.forEach(o => {
     const g = modelo(o, cc); g.position.set(o.x + o.w / 2, 0, -(o.y + o.h / 2)); g.userData.id = o.id;
     g.traverse(n => { n.userData.id = o.id; });
     raiz.add(g);
-    if (isA(o.t) && nomes) { const s = textoSprite(nm(o), {alt: .85}); s.position.set(o.x + o.w / 2, (ALT[o.t] || 1) + 1.1, -(o.y + o.h / 2)); s.userData.id = o.id; raiz.add(s); }
+    if (isA(o.t) && nomes) { const s = textoSprite(nm(o), {alt: .85 * Math.min(k, 1.8)}); s.position.set(o.x + o.w / 2, (ALT[o.t] || 1) + 1.1 * Math.min(k, 1.8), -(o.y + o.h / 2)); s.userData.id = o.id; raiz.add(s); }
     if (o.id === selId || o.id === camA) {
       const cor = o.id === camA ? '#c43d2b' : '#e0a91b', e = .08, y = .06, W = o.w + .2, D = o.h + .2, cx = o.x + o.w / 2, cz = -(o.y + o.h / 2);
       const mm = new THREE.MeshBasicMaterial({color: cor});
@@ -688,11 +713,20 @@ function painelPeca() {
   }
   if (!o) {
     const ar = G.items.filter(p => isA(p.t)), area = ar.reduce((t, p) => t + p.w * p.h * M * M, 0), tot = XM * YM * M * M;
-    el.innerHTML = `<h3>Como jogar</h3><p class="nota">Escolha uma peça à esquerda e toque no mapa para colocar. Toque numa peça para mudar o tamanho, girar, dar um nome ou remover. Arraste para mudar de lugar. Use <b>Caminho</b> para ligar duas peças. Para apagar um caminho, toque nele com a mãozinha.</p>
+    el.innerHTML = `<h3>Tamanho do parque</h3>
+      <p class="nota">Vocês decidem o tamanho do parque. Pensem nas arenas que vão construir e nas medidas oficiais (Fichas de Dados 3 e 5): elas cabem?</p>
+      <div class="tam"><label for="pqX">Largura</label><input type="text" id="pqX" inputmode="numeric" value="${XM * M}"><span>m</span></div>
+      <div class="tam"><label for="pqY">Comprimento</label><input type="text" id="pqY" inputmode="numeric" value="${YM * M}"><span>m</span></div>
+      <div class="linha"><button id="pqOk" class="pri">Aplicar tamanho</button></div>
+      <p class="nota">De ${LIM.xMin} a ${LIM.xMax} m de largura e de ${LIM.yMin} a ${LIM.yMax} m de comprimento, de 10 em 10 m (cada quadradinho tem 10 m).</p>
+      <h3 style="margin-top:16px">Como jogar</h3><p class="nota">Escolha uma peça à esquerda e toque no mapa para colocar. Toque numa peça para mudar o tamanho, girar, dar um nome ou remover. Arraste para mudar de lugar. Use <b>Caminho</b> para ligar duas peças. Para apagar um caminho, toque nele com a mãozinha.</p>
       <table><tbody><tr><td>Área do parque</td><td class="n">${f(XM * M)} m × ${f(YM * M)} m = ${f(tot)} m²</td></tr>
       <tr><td>Área das arenas</td><td class="n">${f(area)} m² (${f(100 * area / tot, 1)}%)</td></tr>
       <tr><td>Arenas</td><td class="n">${ar.length}</td></tr><tr><td>Decorações</td><td class="n">${G.items.length - ar.length}</td></tr>
       <tr><td>Caminhos</td><td class="n">${G.paths.length}</td></tr></tbody></table>`;
+    const lerN = id => parseFloat(String($(id).value).replace(/\./g, '').replace(',', '.'));
+    $('pqOk').onclick = () => aplicarTamanho(lerN('pqX'), lerN('pqY'));
+    ['pqX', 'pqY'].forEach(id => $(id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('pqOk').click(); } });
     return;
   }
   const k = KIND[o.t], c = ctr(o);
@@ -795,8 +829,8 @@ $('palD').addEventListener('click', e => { const b = e.target.closest('[data-t]'
 $('tSel').onclick = () => setTool('sel');
 $('tCam').onclick = () => setTool('cam');
 $('oEixos').onchange = desenhar; $('oMed').onchange = desenhar; $('oNomes').onchange = desenhar; $('oNoite').onchange = desenhar;
-function desfazer() { if (!undo.length) return; redo.push(JSON.stringify(G)); G = JSON.parse(undo.pop()); selId = null; selCam = null; salvar(); sincronizar(); desenhar(); }
-function refazer() { if (!redo.length) return; undo.push(JSON.stringify(G)); G = JSON.parse(redo.pop()); selId = null; selCam = null; salvar(); sincronizar(); desenhar(); }
+function desfazer() { if (!undo.length) return; redo.push(JSON.stringify(G)); G = JSON.parse(undo.pop()); selId = null; selCam = null; salvar(); conferirTamanho(); sincronizar(); desenhar(); }
+function refazer() { if (!redo.length) return; undo.push(JSON.stringify(G)); G = JSON.parse(redo.pop()); selId = null; selCam = null; salvar(); conferirTamanho(); sincronizar(); desenhar(); }
 $('bUndo').onclick = desfazer; $('bRedo').onclick = refazer;
 function mostrarAba(a, alternar) {
   const g = $('gaveta');
@@ -809,35 +843,38 @@ $('fecharGaveta').onclick = () => { $('gaveta').hidden = true; marcarMenu(null);
 document.querySelector('.menu').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) mostrarAba(b.dataset.aba, true); });
 
 function sincronizar() {
-  $('pais').value = G.pais || ''; $('nome').value = G.nome || '';
+  $('pais').value = G.pais || ''; $('nome').value = G.nome || ''; $('bTam').textContent = `${f(XM * M)} × ${f(YM * M)} m`;
   const c = cores(); $('cor1').value = c[0]; $('cor2').value = c[1]; paleta();
 }
 $('pais').oninput = () => { G.pais = $('pais').value.slice(0, 30); const k = FLAG[G.pais.trim()]; if (k) { G.cores = k.slice(); iconesDepois(); } sincronizar(); salvar(); desenhar(); };
 $('cor1').oninput = $('cor2').oninput = () => { G.cores = [$('cor1').value, $('cor2').value]; salvar(); paleta(); desenhar(); iconesDepois(); };
+$('bTam').onclick = () => { selId = null; selCam = null; mostrarAba('peca'); desenhar(); setTimeout(() => { const i = $('pqX'); if (i) i.focus(); }, 30); };
 $('nome').oninput = () => { G.nome = $('nome').value.slice(0, 40); salvar(); titulo(); clearTimeout(tNome); tNome = setTimeout(desenhar, 400); };
 let tNome = null;
 
 /* ---------------- código do parque ---------------- */
 const b64e = s => { const by = new TextEncoder().encode(s); let bin = ''; by.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
 const b64d = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
-const codigo = () => 'PARQUE2:' + b64e(JSON.stringify({p: G.pais || '', c: cores(), n: G.nome || '', i: G.items.map(o => [o.t, o.x, o.y, o.w, o.h, o.nome || '', o.id]), k: G.paths}));
+const codigo = () => 'PARQUE2:' + b64e(JSON.stringify({X: XM, Y: YM, p: G.pais || '', c: cores(), n: G.nome || '', i: G.items.map(o => [o.t, o.x, o.y, o.w, o.h, o.nome || '', o.id]), k: G.paths}));
 function lerCodigo(txt) {
   const m = String(txt).replace(/\s+/g, '').match(/PARQUE[12]:([A-Za-z0-9+/=]+)/); if (!m) throw new Error('sem código');
   const d = JSON.parse(b64d(m[1]));
   const hex = v => /^#[0-9a-fA-F]{6}$/.test(v) ? v : null, str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const ent = (v, a, b, pd) => { const n = Math.round(parseFloat(v)); return isFinite(n) ? Math.max(a, Math.min(b, n)) : pd; };
+  const X = ent(d.X, LIM.xMin / M, LIM.xMax / M, 30), Y = ent(d.Y, LIM.yMin / M, LIM.yMax / M, 20);
   const items = [], ids = new Set();
   (Array.isArray(d.i) ? d.i : []).slice(0, 600).forEach(a => {
     if (!Array.isArray(a) || !KIND[a[0]]) return;
     const [t, x, y, w, h, nome, id] = a;
     const num = (v, a, b) => Math.max(a, Math.min(b, Math.round((parseFloat(v) || a) * 100) / 100)), mn = isA(t) ? 2 : .5;
-    const o = {id: Number.isInteger(id) ? id : items.length + 1, t, x: num(x, 0, XM), y: num(y, 0, YM), w: num(w, mn, XM), h: num(h, mn, YM)};
-    o.x = Math.max(0, Math.min(XM - o.w, o.x)); o.y = Math.max(0, Math.min(YM - o.h, o.y));
+    const o = {id: Number.isInteger(id) ? id : items.length + 1, t, x: num(x, 0, X), y: num(y, 0, Y), w: num(w, mn, X), h: num(h, mn, Y)};
+    o.x = Math.max(0, Math.min(X - o.w, o.x)); o.y = Math.max(0, Math.min(Y - o.h, o.y));
     if (str(nome, 30)) o.nome = str(nome, 30);
     if (ids.has(o.id)) return; ids.add(o.id); items.push(o);
   });
   const paths = (Array.isArray(d.k) ? d.k : []).filter(q => Array.isArray(q) && ids.has(q[0]) && ids.has(q[1])).map(q => [q[0], q[1]]).slice(0, 600);
   const cc = Array.isArray(d.c) && hex(d.c[0]) && hex(d.c[1]) ? [d.c[0], d.c[1]] : FLAG.Brasil.slice();
-  return {pais: str(d.p, 30), cores: cc, nome: str(d.n, 40), items, paths, next: Math.max(0, ...items.map(o => o.id)) + 1};
+  return {X, Y, pais: str(d.p, 30), cores: cc, nome: str(d.n, 40), items, paths, next: Math.max(0, ...items.map(o => o.id)) + 1};
 }
 const nomeArquivo = () => ('parque-' + (G.pais || 'pais') + '-' + (G.nome || 'olimpico')).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase() + '.txt';
 function dialogo(modo) {
@@ -859,7 +896,7 @@ function dialogo(modo) {
     $('dlgTxt').value = ''; $('dlgTxt').readOnly = false; $('dlgFile').hidden = false;
     $('dlgA').textContent = 'Abrir parque'; $('dlgB').hidden = true;
     $('dlgA').onclick = () => {
-      try { const n = lerCodigo($('dlgTxt').value); marcar(); G = n; selId = null; selCam = null; camA = null; salvar(); sincronizar(); desenhar(); d.close(); msg('Parque aberto' + (G.nome ? ': ' + G.nome : '') + '.'); }
+      try { const n = lerCodigo($('dlgTxt').value); marcar(); G = n; selId = null; selCam = null; camA = null; salvar(); conferirTamanho(); sincronizar(); desenhar(); d.close(); msg('Parque aberto' + (G.nome ? ': ' + G.nome : '') + '.'); }
       catch (e) { $('dlgMsg').textContent = 'Código inválido. Confira se copiou o código inteiro.'; }
     };
   }

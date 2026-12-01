@@ -140,3 +140,4 @@ body.apres #cena{height:calc(100vh - 220px)}
 body.apres .menu,body.apres .gaveta,body.apres .ferr,body.apres .quadro .status{display:none!important}
 @media(max-width:720px){.top{gap:5px 6px;padding:6px 8px}.top h1{font-size:20px;flex:1 1 100%}.config input[type=text]{width:118px}.menu button,.acoes button{padding:3px 8px;font-size:14px;min-height:34px}}
 @media(max-width:720px){#cena{height:330px;min-height:0}}
+.tamchip{min-height:36px;padding:4px 10px;font-size:14px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;white-space:nowrap}
