@@ -13,7 +13,7 @@
 <header class="top">
   <div class="brand">
     <h1 id="titulo">Parque Olímpico</h1>
-    <p id="subtitulo">Monte o Parque do seu país. Cada quadradinho tem 10 m × 10 m.</p>
+    <p id="subtitulo">Monte o Parque do seu país em 3D. Cada quadradinho tem 10 m × 10 m.</p>
   </div>
   <div class="config">
     <label>País <input type="text" id="pais" list="paises" maxlength="30" placeholder="Escreva o país"></label>
@@ -42,12 +42,25 @@
     <div class="opts">
       <label><input type="checkbox" id="oEixos" checked> Eixos e coordenadas</label>
       <label><input type="checkbox" id="oMed" checked> Medidas dos caminhos</label>
+      <label><input type="checkbox" id="oNomes" checked> Nomes das arenas</label>
+      <label><input type="checkbox" id="oNoite"> Modo noite</label>
     </div>
   </aside>
 
   <section class="centro">
-    <div class="quadro" id="quadro"><svg id="mapa" role="img" aria-label="Mapa do Parque Olímpico"></svg></div>
-    <div class="status"><span id="coord">Passe o dedo ou o mouse no mapa para ver as coordenadas.</span><span id="msg" role="status"></span></div>
+    <div class="quadro" id="quadro">
+      <div id="cena" role="img" aria-label="Parque Olímpico em 3D"></div>
+      <div class="cam-ctrl">
+        <button id="cGirE" title="Girar a câmera para a esquerda" aria-label="Girar para a esquerda">⟲</button>
+        <button id="cGirD" title="Girar a câmera para a direita" aria-label="Girar para a direita">⟳</button>
+        <button id="cMais" title="Aproximar" aria-label="Aproximar">＋</button>
+        <button id="cMenos" title="Afastar" aria-label="Afastar">－</button>
+        <button id="cTopo" title="Ver de cima, como planta">Planta</button>
+        <button id="cCentro" title="Voltar a câmera ao início">Centralizar</button>
+      </div>
+      <div id="carregando" class="carregando">Carregando o parque em 3D…</div>
+    </div>
+    <div class="status"><span id="coord">Arraste no gramado para girar a câmera. Passe o mouse para ver as coordenadas.</span><span id="msg" role="status"></span></div>
     <div class="resumo-apres" id="resApres"></div>
   </section>
 
@@ -80,6 +93,6 @@
   </form>
 </dialog>
 
-<script src="jogo.js"></script>
+<script type="module" src="jogo.js"></script>
 </body>
 </html>

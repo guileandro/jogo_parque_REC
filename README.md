@@ -1,12 +1,17 @@
-# Parque Olímpico – o jogo
+# Parque Olímpico 3D – o jogo
 
 Jogo para montar o Parque Olímpico de um país-sede, feito para a Reconstrução Final de Matemática do 3º ano (Festival Olímpico dos Países-Sede).
+
+O parque é montado em **3D, visto de cima**: dá para girar a câmera, aproximar e afastar, ver como planta (de cima, sem perspectiva) e ver o parque à noite, com a pira acesa e as luzes dos postes.
 
 Os estudantes colocam arenas e decorações numa malha de 30 × 20 quadradinhos (cada um vale 10 m × 10 m), ligam as peças com caminhos e cumprem desafios de matemática: distâncias, ponto médio, equação da reta, retas paralelas e perpendiculares, áreas, porcentagens e orçamento.
 
 Não precisa de servidor nem de banco de dados. O parque fica salvo no próprio aparelho e pode ser levado para outro computador pelo **código do parque** ou por um **arquivo .txt**.
 
 ## O que tem no jogo
+
+- **Câmera:** arraste no gramado para girar; use os botões ⟲ ⟳ ＋ － ou a rodinha do mouse. **Planta** mostra o parque de cima, como um mapa, para ler as coordenadas. **Centralizar** volta ao início.
+- **Opções:** eixos e coordenadas, medidas dos caminhos, nomes das arenas e **modo noite**.
 
 - **Arenas:** Estádio, Piscina, Ginásio, Quadra, Vila Olímpica e **Criar arena** (um quadrado em branco com o nome que o grupo quiser).
 - **Decorações:** Árvore, Flores, Banco, Poste de luz, Bandeira, Fonte, Pira olímpica, Totem e **Criar decoração**.
@@ -29,13 +34,17 @@ Códigos copiados da Central Olímpica (que começam com `PARQUE1:`) também abr
 ## Como publicar no GitHub Pages
 
 1. Crie um repositório público no GitHub (por exemplo, `parque-olimpico`).
-2. Envie os arquivos `index.html`, `style.css`, `jogo.js` e este `README.md` para a raiz do repositório (botão **Add file → Upload files**).
+2. Envie os arquivos `index.html`, `style.css`, `jogo.js`, este `README.md` e a pasta `lib` (com o `three.min.js`) para a raiz do repositório (botão **Add file → Upload files**).
 3. Vá em **Settings → Pages**. Em **Build and deployment**, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`. Salve.
 4. Depois de um ou dois minutos, o jogo estará em `https://SEU-USUARIO.github.io/parque-olimpico/`.
 
 Para atualizar o jogo, basta enviar os arquivos novos para o repositório: o GitHub Pages publica sozinho.
 
 ## Observações
+
+- O 3D usa a biblioteca [three.js](https://threejs.org) (licença MIT), que já vem na pasta `lib`: o jogo não depende de nenhum site externo além das fontes.
+- Por usar módulos JavaScript, o jogo precisa ser aberto por um endereço (GitHub Pages, por exemplo). Abrir o `index.html` direto do computador, com dois cliques, não funciona.
+- O jogo precisa de um navegador com WebGL (Chrome, Edge, Firefox ou Safari atualizados). Em computadores muito antigos, o 3D pode ficar lento.
 
 - O salvamento automático fica no navegador de cada aparelho. Se o navegador apagar os dados (aba anônima, limpeza de histórico), o parque se perde. Por isso, peça que os grupos salvem o código ao final.
 - O jogo funciona no computador e no celular. No celular, o mapa pode ser arrastado para os lados.
