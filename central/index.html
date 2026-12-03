@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Olímpica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool, lively but clear for projection
+   IDEA a stadium scoreboard and an athletics track: tartan red bands, white lane lines, gold for results
+   PICTURE each tab's live graphic (record chart, target, throw, park map, big clock) fills the first screen
+   COLOUR white ground, tartan red #c43d2b dominant, field green #1f7a4d support, gold #e0a91b accent
+   TYPE Barlow Condensed (stadium signage) + Barlow
+   LAYOUT red band with title and tabs; graphic left two-thirds, controls and readings right; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181b,#eef0f2);--soft:light-dark(#5b6168,#a9b0b7);--line:light-dark(#dfe2e6,#2c3136);--panel:light-dark(#f6f7f8,#1a1d20);--red:#c43d2b;--red2:light-dark(#a8301f,#e0553f);--green:light-dark(#1f7a4d,#3fae78);--gold:#e0a91b;--blue:light-dark(#2563a8,#5d9ae0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 0;position:relative;overflow:hidden}
+.top svg.lanes{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+.top h1{font-size:clamp(32px,5vw,46px);position:relative}
+.top p{margin:4px 0 14px;max-width:62ch;position:relative;color:#fde9e4}
+nav{display:flex;gap:6px;overflow-x:auto;position:relative;padding-bottom:0}
+nav a{flex:none;color:#fff;text-decoration:none;font:600 17px "Barlow Condensed",sans-serif;padding:10px 16px;border-radius:10px 10px 0 0;background:rgba(0,0,0,.18)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:22px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+section.view{display:none}section.view.on{display:block}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
+.head h2{font-size:clamp(28px,3.6vw,38px)}
+.head p{margin:0;color:var(--soft);max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:22px;margin-bottom:8px}
+.fig{position:relative;min-height:380px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig.sq{aspect-ratio:1/1;min-height:0;max-height:640px}
+svg text{font-family:Barlow,sans-serif;font-size:13px;fill:var(--soft)}
+.big{font:700 clamp(28px,3.4vw,40px)/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.eq{font:600 20px/1.3 Barlow,sans-serif;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-wrap:anywhere}
+.eq.b{border-left-color:var(--blue)}.eq.g{border-left-color:var(--green)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.chk input{width:22px;height:22px;margin:2px 0 0;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:hover{filter:brightness(.96)}
+label{font-weight:500}
+input[type=number],input[type=text],select{font:16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+input[type=text]{width:12em}
+select{width:auto;max-width:100%}
+[hidden]{display:none!important}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:6px 0}
+.sl output{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap}
+.sl input{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;}
+.card td.n{white-space:normal}
+td.n,th.n{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--soft)}
+.tag{display:inline-block;font:600 14px Barlow;padding:2px 10px;border-radius:999px;background:var(--gold);color:#16181b}
+.tag.r{background:var(--red);color:#fff}.tag.gr{background:var(--green);color:#fff}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
+.ask{border-left:6px solid var(--gold);padding:8px 12px;background:var(--bg);border-radius:8px;margin-top:10px}
+.x{border:0;background:none;min-height:32px;padding:0 8px;color:var(--soft)}
+
+.game{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
+@media(max-width:1100px){.game{grid-template-columns:minmax(0,1fr) minmax(0,300px)}.game .pal{grid-column:1/-1}}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
+.pieces{display:flex;flex-wrap:wrap;gap:6px}
+.pal .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+.piece{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;padding:6px 4px;min-height:64px;line-height:1.1;text-align:center}
+.piece svg,.piece .ic{width:34px;height:34px;font-size:24px;line-height:34px}
+input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);vertical-align:middle}
+.szr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.szr button{min-width:44px}
+.piece.on{background:var(--gold);border-color:var(--gold);color:#16181b}
+.fig.board{min-height:0;aspect-ratio:20/14;touch-action:none;width:100%}
+.board svg{cursor:crosshair}
+.miss li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start}
+.miss li.ok{color:var(--green);font-weight:600}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 4px}.fig{min-height:300px}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="lanes" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><path d="M-50 40 H1250"/><path d="M-50 80 H1250"/><path d="M-50 120 H1250"/><path d="M-50 160 H1250"/></g><g fill="#fff"><rect x="980" y="40" width="12" height="40"/><rect x="1010" y="80" width="12" height="40"/><rect x="1040" y="120" width="12" height="40"/></g></svg>
+<h1>Central Olímpica</h1>
+<p>Laboratórios dos estudos de caso e o jogo de montar o Parque Olímpico do Festival Olímpico dos Países-Sede.</p>
+<nav id="nav">
+<a href="#medalhas">Medalhas</a>
+<a href="#pista">Pista e piscina</a>
+<a href="#reta">Reta dos recordes</a>
+<a href="#alvo">Alvo olímpico</a>
+<a href="#parque">Monte o Parque</a>
+</nav>
+</header>
+<main>
+
+<!-- ======================= RETA ======================= -->
+<section class="view" id="v-reta">
+<div class="head"><h2>Reta dos recordes – 100 m masculino</h2><p>Clique em dois recordes para traçar a reta. Escolha a Reta A ou a Reta B para comparar dois trechos. x = anos depois de 1968.</p></div>
+<div class="grid">
+<div><div class="fig" id="rFig"><svg id="rSvg" role="img" aria-label="Gráfico dos recordes mundiais dos 100 m de 1968 a 2009"></svg></div>
+<p class="note">Fonte: World Athletics – progressão do recorde mundial (cronometragem eletrônica). Ficha de Dados 4.</p></div>
+<div class="card">
+<div class="row"><button id="rA" class="on">Reta A</button><button id="rB">Reta B (comparar)</button><button id="rClr">Limpar</button></div>
+<label class="chk"><input type="checkbox" id="rFull"><span>Mostrar o eixo y inteiro, de 0 a 10 s (os pontos ficam quase colados)</span></label>
+<label class="chk"><input type="checkbox" id="rPar"><span>Mostrar a paralela à Reta A passando por Lyles (x = 56; y = 9,79 s)</span></label>
+<div id="rOut"></div>
+<div class="ask">Por que você escolheu esses pontos? O que o modelo diz sobre o ano 2100? Faz sentido?</div>
+</div>
+</div>
+</section>
+
+<!-- ======================= ALVO ======================= -->
+<section class="view" id="v-alvo">
+<div class="head"><h2>Alvo olímpico – tiro com arco</h2><p>Clique no alvo para lançar uma flecha ou digite as coordenadas (em cm, com o centro na origem). A pontuação depende só da distância até o centro: cada zona tem 6,1 cm de largura.</p></div>
+<div class="grid">
+<div><div class="fig sq" id="aFig"><svg id="aSvg" viewBox="-66 -66 132 132" role="img" aria-label="Alvo de 122 cm com 10 zonas"></svg></div>
+<p class="note">Alvo de 122 cm usado a 70 m (World Archery). Linha entre duas zonas vale a pontuação maior.</p></div>
+<div class="card">
+<div class="row"><label>x <input type="number" id="aX" step="0.1" value="12"></label><label>y <input type="number" id="aY" step="0.1" value="-5"></label><button class="pri" id="aGo">Lançar</button></div>
+<div class="row"><button id="aSerie">Série da Ficha 5</button><button id="aUndo">Desfazer</button><button id="aClr">Limpar</button></div>
+<div id="aLast"></div>
+<div class="scroll"><table><thead><tr><th>Flecha</th><th class="n" id="aHxy">(x, y)</th><th class="n">Distância ao centro</th><th class="n">Pontos</th></tr></thead><tbody id="aTb"></tbody></table></div>
+<p id="aTot" class="big" style="margin-top:10px"></p>
+<label class="chk"><input type="checkbox" id="aCanto"><span>Origem no canto inferior esquerdo (centro em (61, 61))</span></label>
+<div class="ask">A distância até o centro muda quando a origem muda de lugar? E a pontuação?</div>
+</div>
+</div>
+</section>
+
+<!-- ======================= MEDALHAS ======================= -->
+<section class="view" id="v-medalhas">
+<div class="head"><h2>Laboratório de medalhas</h2><p>Escolha a variável do Brasil e compare as medidas. Depois crie o seu critério de ranking e veja quem sobe e quem desce em relação ao quadro oficial.</p></div>
+<div class="grid">
+<div>
+<div class="row"><label>Variável <select id="mVar"><option value="4">Total de medalhas</option><option value="1">Ouro</option><option value="2">Prata</option><option value="3">Bronze</option></select></label></div>
+<div class="fig" id="mFig" style="min-height:320px"><svg id="mSvg" role="img" aria-label="Medalhas do Brasil por edição"></svg></div>
+<p class="note">Fonte: COB e imprensa esportiva. Ficha de Dados 1, Tabela 1A.</p>
+</div>
+<div class="card"><h3>Medidas do Brasil (1996–2024)</h3><div id="mMed"></div><div class="ask">Qual medida você usaria para defender que o Brasil melhorou? E para defender que não melhorou?</div></div>
+</div>
+<div class="grid" style="margin-top:20px">
+<div class="card"><h3>Meu ranking de Paris 2024</h3>
+<div class="row"><label>Critério <select id="kCri"><option value="of">Oficial (ouros, depois pratas e bronzes)</option><option value="tot">Total de medalhas</option><option value="pm">Medalhas por milhão de habitantes</option><option value="pt">Pontos</option></select></label></div>
+<div class="row" id="kPts" hidden><label>Ouro <input type="number" id="kO" value="3" step="1"></label><label>Prata <input type="number" id="kP" value="2" step="1"></label><label>Bronze <input type="number" id="kB" value="1" step="1"></label></div>
+<div class="scroll"><table><thead><tr><th>Posição</th><th>País</th><th class="n">Valor</th><th class="n">Oficial</th><th class="n">Mudança</th></tr></thead><tbody id="kTb"></tbody></table></div>
+<p class="note">Fonte: quadro final de Paris 2024; populações aproximadas de 2024. Ficha de Dados 1, Tabela 1B.</p></div>
+<div class="card"><h3>Para discutir</h3><p>Um critério é justo para países pequenos? E para países muito populosos? O que acontece com o Brasil em cada critério?</p><p class="note">Os pontos de cada medalha podem ser alterados: teste outras ideias de justiça.</p></div>
+</div>
+</section>
+
+<!-- ======================= PISTA ======================= -->
+<section class="view" id="v-pista">
+<div class="head"><h2>Pista e piscina – medidas olímpicas</h2><p>Escolha a raia e veja quanto cada atleta corre numa volta. Ajuste a piscina para calcular volume, revestimento e tempo para enchê-la.</p></div>
+<div class="grid">
+<div><div class="fig" id="kFig" style="min-height:330px"><svg id="kSvg" role="img" aria-label="Pista de atletismo com 8 raias"></svg></div>
+<p class="note">Pista padrão de 400 m (World Athletics): retas de 84,39 m, raio interno 36,5 m, raias de 1,22 m. Linha de medição a 0,30 m na raia 1 e 0,20 m nas demais.</p></div>
+<div class="card">
+<div class="sl"><label for="kR">Raia</label><output id="kRo"></output><input type="range" id="kR" min="1" max="8" step="1" value="8"></div>
+<div id="kOut"></div>
+<div class="ask">Por que, nas provas com curva, os atletas não largam todos na mesma linha?</div>
+</div>
+</div>
+<div class="grid" style="margin-top:20px">
+<div class="card"><h3>Piscina olímpica (50 m × 25 m)</h3>
+<div class="sl"><label for="wD">Profundidade</label><output id="wDo"></output><input type="range" id="wD" min="2" max="3" step="0.1" value="2"></div>
+<div class="row"><label>Vazão da fonte de água <input type="number" id="wV" value="500" min="1" step="10"> L/min</label></div>
+<div id="wOut"></div></div>
+<div class="card"><h3>Para discutir</h3><p>De onde veio a vazão que você escolheu? Uma mangueira de casa, um caminhão-pipa? O que esse tempo revela sobre o tamanho da piscina?</p><p class="note">Profundidade mínima de 2 m; recomendada 3 m (World Aquatics).</p></div>
+</div>
+</section>
+
+<!-- ======================= PARQUE ======================= -->
+<section class="view" id="v-parque">
+<div class="head"><h2 id="gTitle">Monte o Parque Olímpico</h2><p>Escolha uma peça e toque na malha para colocar. Arraste para mudar de lugar. Toque numa peça para mudar o tamanho, girar ou dar um nome. Cada quadradinho tem 10 m × 10 m.</p></div>
+<div class="row">
+<label>País <input type="text" id="gPais" list="gPaises" maxlength="30" placeholder="Escreva o país"></label><datalist id="gPaises"><option value="Brasil"><option value="Japão"><option value="França"><option value="Estados Unidos"><option value="Austrália"></datalist>
+<label>Cores da bandeira <input type="color" id="gC1" value="#009c3b" aria-label="Cor 1 da bandeira"> <input type="color" id="gC2" value="#ffdf00" aria-label="Cor 2 da bandeira"></label>
+<label>Nome do parque <input type="text" id="gNome" placeholder="ex.: Parque Rio Vivo" maxlength="40"></label>
+</div>
+<div class="game">
+<div class="pal card">
+<h3>Arenas</h3><div class="pieces" id="palA"></div>
+<h3 style="margin-top:12px">Decorações</h3><div class="pieces" id="palD"></div>
+<h3 style="margin-top:12px">Ferramentas</h3>
+<div class="pieces"><button id="gSel" class="piece on" title="Selecionar e mover"><span class="ic">✋</span>Mover</button><button id="gCam" class="piece" title="Ligar duas peças com um caminho"><span class="ic">〰</span>Caminho</button></div>
+</div>
+<div>
+<div class="fig board" id="gFig"><svg id="gSvg" role="img" aria-label="Malha do Parque Olímpico"></svg></div>
+<div class="row"><button id="gUndo">Desfazer</button><button id="gClr">Começar de novo</button><button id="gCode" class="pri">Copiar código do parque</button><button id="gCopy">Copiar resumo do parque</button><span id="gMsg" class="note"></span></div>
+<p class="note">O parque fica salvo neste aparelho. Para levar o parque para outro computador (por exemplo, o da apresentação), use “Copiar código do parque”, guarde o código e cole aqui.</p>
+<div class="card" style="margin-top:10px"><h3>Abrir um parque pelo código</h3><p class="note">Cole o código que o grupo copiou. O parque aberto substitui o que está na tela; use Desfazer para voltar.</p><textarea id="gIn" rows="3" placeholder="PARQUE1:..." style="width:100%;font:13px monospace"></textarea><div class="row"><button id="gLoad" class="pri">Abrir parque</button><span id="gLMsg" class="note"></span></div></div>
+</div>
+<div>
+<div class="card"><h3>Missões</h3><ul class="plain miss" id="gMis"></ul><p id="gMed" class="big" style="margin-top:8px;font-size:28px"></p></div>
+<div class="card" style="margin-top:14px"><h3>Peça selecionada</h3><div id="gInfo"><p class="note">Toque numa peça do parque para ver a posição e as medidas.</p></div></div>
+<div class="card" style="margin-top:14px"><h3>Números do parque</h3><div id="gNum"></div></div>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(v,d=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:d});
+const sg=(v,d=2)=>(v<0?'− ':'+ ')+f(Math.abs(v),d);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- rotas ---------- */
+const views=['medalhas','pista','reta','alvo','parque'];
+const draws={};
+function route(){const h=(location.hash||'#medalhas').slice(1);const v=views.includes(h)?h:'medalhas';
+ for(const n of views){$('v-'+n).classList.toggle('on',n===v)}
+ for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ if(draws[v])requestAnimationFrame(draws[v]);}
+addEventListener('hashchange',route);
+
+/* =============== MEDALHAS =============== */
+const BR=[['1996',3,3,9,15],['2000',0,6,6,12],['2004',5,2,3,10],['2008',3,4,10,17],['2012',3,5,9,17],['2016',7,6,6,19],['2020',7,6,8,21],['2024',3,7,10,20]];
+const PAR=[['Estados Unidos',40,44,42,340],['China',40,27,24,1410],['Japão',20,12,13,124],['Austrália',18,19,16,27],['França',16,26,22,68],['Países Baixos',15,7,12,18],['Grã-Bretanha',14,22,29,69],['Coreia do Sul',13,9,10,52],['Itália',12,13,15,59],['Alemanha',12,13,8,84],['Brasil',3,7,10,212]];
+const stats=v=>{const n=v.length,m=v.reduce((a,b)=>a+b,0)/n,o=[...v].sort((a,b)=>a-b),md=n%2?o[(n-1)/2]:(o[n/2-1]+o[n/2])/2;const c={};v.forEach(x=>c[x]=(c[x]||0)+1);const mx=Math.max(...Object.values(c));const mo=Object.keys(c).filter(k=>c[k]===mx).map(Number);return{m,md,mo:mx>1?mo:[],amp:o[n-1]-o[0]}};
+function drawMed(){const s=$('mSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const k=+$('mVar').value;const v=BR.map(r=>r[k]);const st=stats(v);
+ const L=36,R=90,T=16,B=34,ym=Math.max(...v)+2;const bw=(W-L-R)/v.length;const Y=x=>T+(ym-x)/ym*(H-T-B);
+ let g='';for(let y=0;y<=ym;y+=(ym>10?5:1))g+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+ v.forEach((x,i)=>{const X=L+i*bw+bw*.18;g+=`<rect x="${X}" y="${Y(x)}" width="${bw*.64}" height="${Y(0)-Y(x)}" fill="${BR[i][0]==='2016'?'var(--gold)':'var(--green)'}" rx="3"/><text x="${X+bw*.32}" y="${Y(x)-6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${x}</text><text x="${X+bw*.32}" y="${H-12}" text-anchor="middle">${BR[i][0]}</text>`});
+ const hi=st.m>=st.md;for(const [val,nm,c,dy] of [[st.m,'média','var(--red)',hi?-6:14],[st.md,'mediana','var(--blue)',hi?14:-6]])g+=`<line x1="${L}" x2="${W-R+6}" y1="${Y(val)}" y2="${Y(val)}" stroke="${c}" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${W-R+10}" y="${Y(val)+dy}" style="fill:${c};font-weight:600">${nm} ${f(val,2)}</text>`;
+ s.innerHTML=g;
+ $('mMed').innerHTML=`<table><tbody><tr><td>Média</td><td class="n"><b>${f(st.m,2)}</b></td></tr><tr><td>Mediana</td><td class="n"><b>${f(st.md,2)}</b></td></tr><tr><td>Moda</td><td class="n"><b>${st.mo.length?st.mo.join(' e '):'não há'}</b></td></tr><tr><td>Amplitude</td><td class="n"><b>${f(st.amp,2)}</b></td></tr></tbody></table><p class="note">Em dourado: Rio 2016, quando o Brasil foi sede.</p>`;}
+function rank(){const c=$('kCri').value;$('kPts').hidden=c!=='pt';const wO=+$('kO').value||0,wP=+$('kP').value||0,wB=+$('kB').value||0;
+ const of=[...PAR].sort((a,b)=>b[1]-a[1]||b[2]-a[2]||b[3]-a[3]).map(r=>r[0]);
+ const val=r=>c==='tot'?r[1]+r[2]+r[3]:c==='pm'?(r[1]+r[2]+r[3])/r[4]:c==='pt'?r[1]*wO+r[2]*wP+r[3]*wB:r[1];
+ const ord=c==='of'?of.map(n=>PAR.find(r=>r[0]===n)):[...PAR].sort((a,b)=>val(b)-val(a));
+ $('kTb').innerHTML=ord.map((r,i)=>{const o=of.indexOf(r[0])+1,d=o-(i+1);const vv=c==='of'?`${r[1]} ouros`:c==='pm'?f(val(r),2):f(val(r),0);
+  return`<tr${r[0]==='Brasil'?' style="font-weight:600"':''}><td>${i+1}º</td><td>${esc(r[0])}</td><td class="n">${vv}</td><td class="n">${o===11?'20º':o+'º'}</td><td class="n">${d>0?'<span class="tag gr">▲ '+d+'</span>':d<0?'<span class="tag r">▼ '+(-d)+'</span>':'='}</td></tr>`}).join('');}
+draws.medalhas=()=>{drawMed();rank()};
+$('mVar').onchange=drawMed;$('kCri').onchange=rank;for(const id of ['kO','kP','kB'])$(id).oninput=rank;
+const roM=new ResizeObserver(drawMed);roM.observe($('mSvg'));
+
+/* =============== PISTA E PISCINA =============== */
+const lap=n=>{const r=n===1?36.8:36.5+1.22*(n-1)+0.2;return{r,curva:Math.PI*r*2,volta:2*84.39+2*Math.PI*r}};
+function drawPista(){const s=$('kSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=+$('kR').value;$('kRo').textContent=n;
+ const totalW=176.91,totalH=92.5,sc=Math.min((W-24)/totalW,(H-24)/totalH),cx=W/2,cy=H/2,R0=36.5*sc,hs=84.39*sc/2;
+ const ring=(r)=>`M${cx-hs} ${cy-r} H${cx+hs} A${r} ${r} 0 0 1 ${cx+hs} ${cy+r} H${cx-hs} A${r} ${r} 0 0 1 ${cx-hs} ${cy-r} Z`;
+ let g=`<path d="${ring(R0+8*1.22*sc)}" fill="#c43d2b"/><path d="${ring(R0)}" fill="color-mix(in srgb,var(--green) 70%,#fff)"/>`;
+ for(let i=0;i<=8;i++)g+=`<path d="${ring(R0+i*1.22*sc)}" fill="none" stroke="#fff" stroke-width="${i===0||i===8?1.6:1}" opacity=".85"/>`;
+ const rr=R0+(n-0.5)*1.22*sc;g+=`<path d="${ring(rr)}" fill="none" stroke="var(--gold)" stroke-width="${Math.max(3,1.22*sc*.7)}"/>`;
+ g+=`<line x1="${cx+hs}" x2="${cx+hs}" y1="${cy+R0}" y2="${cy+R0+8*1.22*sc}" stroke="#fff" stroke-width="3"/>`;
+ g+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:15px">Raia ${n}: ${f(lap(n).volta,2)} m</text>`;
+ s.innerHTML=g;const L=lap(n),L1=lap(1);
+ $('kOut').innerHTML=`<table><tbody><tr><td>Raio da linha de medição</td><td class="n">${f(L.r,2)} m</td></tr><tr><td>Duas curvas (2πr)</td><td class="n">${f(L.curva,2)} m</td></tr><tr><td>Duas retas</td><td class="n">168,78 m</td></tr><tr><td>Volta completa</td><td class="n"><b>${f(L.volta,2)} m</b></td></tr><tr><td>A mais que a raia 1</td><td class="n"><b>${f(L.volta-L1.volta,2)} m</b></td></tr></tbody></table>
+ <div class="eq">Volta na raia ${n} = 2 × 84,39 + 2 × π × ${f(L.r,2)} ≈ ${f(L.volta,2)} m</div>
+ <p class="note">Por isso, numa prova de uma volta, o atleta da raia ${n} larga cerca de ${f(L.volta-L1.volta,1)} m à frente do atleta da raia 1.</p>`;}
+function piscina(){const d=+$('wD').value,vz=+$('wV').value||1;$('wDo').textContent=f(d,1)+' m';const V=50*25*d,Lt=V*1000,min=Lt/vz,az=50*25+2*50*d+2*25*d;
+ $('wOut').innerHTML=`<table><tbody><tr><td>Volume</td><td class="n"><b>${f(V,1)} m³</b></td></tr><tr><td>Em litros</td><td class="n">${f(Lt,0)} L</td></tr><tr><td>Revestimento (fundo + 4 paredes)</td><td class="n">${f(az,1)} m²</td></tr><tr><td>Tempo para encher</td><td class="n"><b>${f(min/60,1)} h</b> (≈ ${f(min/1440,1)} dias)</td></tr></tbody></table>`;}
+draws.pista=()=>{drawPista();piscina()};
+$('kR').oninput=drawPista;$('wD').oninput=piscina;$('wV').oninput=piscina;
+const roK=new ResizeObserver(drawPista);roK.observe($('kSvg'));
+
+/* =============== RETA =============== */
+const REC=[[1968,9.95,'Hines'],[1983,9.93,'Smith'],[1988,9.92,'Lewis'],[1991,9.90,'Burrell'],[1991.6,9.86,'Lewis'],[1994,9.85,'Burrell'],[1996,9.84,'Bailey'],[1999,9.79,'Greene'],[2005,9.77,'Powell'],[2007,9.74,'Powell'],[2008,9.72,'Bolt'],[2008.6,9.69,'Bolt'],[2009,9.58,'Bolt']];
+const rs={cur:'A',A:[0,12],B:[7,12],par:false};
+const line=s=>{if(s.length<2)return null;const p=REC[s[0]],q=REC[s[1]];const x1=Math.round(p[0])-1968,x2=Math.round(q[0])-1968;if(x1===x2)return{err:true};const m=(q[1]-p[1])/(x2-x1);return{m,n:p[1]-m*x1,p,q}};
+function drawReta(){const s=$('rSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const full=$('rFull').checked,L=56,R=18,T=30,B=56,x0=1964,x1=2033,y0=full?0:9.5,y1=full?10.5:10.02,gap=full?0:30;
+ const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B-gap);
+ let g='';const ticks=full?[0,1,2,3,4,5,6,7,8,9,10]:[9.5,9.6,9.7,9.8,9.9,10];
+ ticks.forEach(y=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(y)+4}" text-anchor="end">${y.toFixed(full?0:2).replace(".",",")}</text>`});
+ g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(full){g+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5"/>`}
+ else{const zb=H-B,za=Y(9.5);g+=`<text x="${L-8}" y="${zb+4}" text-anchor="end">0</text><line x1="${L}" x2="${L}" y1="${T}" y2="${za+6}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${L}" x2="${L}" y1="${zb-6}" y2="${zb}" stroke="var(--ink)" stroke-width="1.5"/><polyline points="${L},${za+6} ${L-7},${za+11} ${L+7},${za+17} ${L-7},${za+23} ${L},${zb-6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${L+12}" y="${(za+zb)/2+4}" fill="var(--soft)" font-size="11">eixo cortado: de 0 pula para 9,50</text>`}
+ const step=W<520?20:10;for(let xv=0;xv<=60;xv+=step){const px=X(1968+xv);g+=`<line x1="${px}" x2="${px}" y1="${H-B}" y2="${H-B+5}" stroke="var(--ink)"/><text x="${px}" y="${H-B+19}" text-anchor="middle" font-weight="700">${xv}</text><text x="${px}" y="${H-B+33}" text-anchor="middle" fill="var(--soft)" font-size="11">(${1968+xv})</text>`}
+ g+=`<text x="${W-R}" y="${H-4}" text-anchor="end" fill="var(--soft)">x = anos depois de 1968 (ano entre parênteses)</text><text x="${L-46}" y="${T-12}" fill="var(--soft)">y = tempo (s)</text>`;
+ const ln=(o,c,dash)=>{if(!o||o.err)return'';const yy=x=>o.m*(x-1968)+o.n;return`<line x1="${X(x0)}" y1="${Y(yy(x0))}" x2="${X(x1)}" y2="${Y(yy(x1))}" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="8 6"':''} clip-path="url(#rc)"/>`};
+ const A=line(rs.A),Bl=line(rs.B);
+ g+=`<defs><clipPath id="rc"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B-gap}"/></clipPath></defs>`;
+ g+=ln(A,'var(--red)');g+=ln(Bl,'var(--blue)');
+ if(rs.par&&A&&!A.err){g+=ln({m:A.m,n:9.79-A.m*56},'var(--green)',true)}
+ REC.forEach((r,i)=>{const inA=rs.A.includes(i),inB=rs.B.includes(i);const c=inA?'var(--red)':inB?'var(--blue)':'var(--bg)';
+  g+=`<circle data-i="${i}" cx="${X(r[0])}" cy="${Y(r[1])}" r="${inA||inB?10:8}" fill="${c}" stroke="var(--ink)" stroke-width="2" style="cursor:pointer"/>`});
+ g+=`<circle cx="${X(2024)}" cy="${Y(9.79)}" r="7" fill="var(--gold)" stroke="var(--ink)" stroke-width="2"/><text x="${X(2024)}" y="${Y(9.79)-14}" text-anchor="middle">Lyles 2024</text>`;
+ g+=`<text x="${X(2009)+12}" y="${Y(9.58)+4}">Bolt 9,58</text>`;
+ s.innerHTML=g;
+ const out=[];for(const k of ['A','B']){const o=line(rs[k]);if(!o){out.push(`<p class="note">Reta ${k}: escolha ${2-rs[k].length} ponto(s).</p>`);continue}
+  if(o.err){out.push(`<p class="note">Reta ${k}: escolha pontos de anos diferentes.</p>`);continue}
+  const y2=x=>o.m*x+o.n,ano9=1968+(9-o.n)/o.m,ano0=1968-o.n/o.m;
+  out.push(`<div class="eq ${k==='B'?'b':''}">Reta ${k}: y = ${f(o.m,4)}x ${sg(o.n,3)}</div>
+  <p class="note">Pontos: ${o.p[2]} (x = ${Math.round(o.p[0])-1968}; y = ${f(o.p[1],2)}) e ${o.q[2]} (x = ${Math.round(o.q[0])-1968}; y = ${f(o.q[1],2)}). Coeficiente angular: ${f(o.m,4)} s por ano.</p>`+
+  (k==='A'?`<table><tbody><tr><td>Previsão 2028 (x = 60)</td><td class="n">${f(y2(60),2)} s</td></tr><tr><td>Previsão 2032 (x = 64)</td><td class="n">${f(y2(64),2)} s</td></tr><tr><td>Previsão 2100 (x = 132)</td><td class="n">${f(y2(132),2)} s</td></tr><tr><td>Chegaria a 9,00 s em</td><td class="n">${o.m<0?Math.round(ano9):'nunca'}</td></tr><tr><td>Chegaria a 0 s em</td><td class="n">${o.m<0?Math.round(ano0):'nunca'}</td></tr></tbody></table>`:''))}
+ const a=line(rs.A),b=line(rs.B);
+ if(a&&b&&!a.err&&!b.err){if(Math.abs(a.m-b.m)<1e-9)out.push('<p><span class="tag">Retas paralelas</span> não se cruzam.</p>');else{const xi=(b.n-a.n)/(a.m-b.m);out.push(`<div class="eq g">Intersecção A × B: x = ${f(xi,2)} (ano ≈ ${Math.round(1968+xi)}), y = ${f(a.m*xi+a.n,3)} s</div>`)}}
+ if(rs.par&&a&&!a.err)out.push(`<div class="eq g">Paralela por Lyles: y = ${f(a.m,4)}x ${sg(9.79-a.m*56,3)}</div>`);
+ $('rOut').innerHTML=out.join('');}
+draws.reta=drawReta;
+$('rSvg').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;const arr=rs[rs.cur];const k=+i;const at=arr.indexOf(k);if(at>=0)arr.splice(at,1);else{if(arr.length>=2)arr.shift();arr.push(k)}drawReta()});
+$('rA').onclick=()=>{rs.cur='A';$('rA').classList.add('on');$('rB').classList.remove('on')};
+$('rB').onclick=()=>{rs.cur='B';$('rB').classList.add('on');$('rA').classList.remove('on')};
+$('rClr').onclick=()=>{rs.A=[];rs.B=[];drawReta()};
+$('rPar').onchange=e=>{rs.par=e.target.checked;drawReta()};$('rFull').onchange=drawReta;
+const roR=new ResizeObserver(drawReta);roR.observe($('rSvg'));
+
+/* =============== ALVO =============== */
+const ZC=['','#f2f2f2','#f2f2f2','#222','#222','#2e7ad1','#2e7ad1','#d8342a','#d8342a','#f1c40f','#f1c40f'];
+let arrows=[];
+const score=d=>{if(d>61+1e-9)return 0;return Math.max(1,Math.min(10,11-Math.ceil(d/6.1-1e-9)))};
+function drawAlvo(){const cn=$('aCanto').checked,o=cn?61:0;let g='';for(let s=1;s<=10;s++){const r=6.1*(11-s);g+=`<circle r="${r}" fill="${ZC[s]}" stroke="${s===3||s===4?'#888':'#333'}" stroke-width="0.25"/>`}
+ g+=`<line x1="-1" x2="1" y1="0" y2="0" stroke="#333" stroke-width=".3"/><line y1="-1" y2="1" x1="0" x2="0" stroke="#333" stroke-width=".3"/>`;
+ if(cn)g+=`<circle cx="-61" cy="61" r="1.6" fill="var(--blue)"/><text x="-59" y="64.5" style="font-size:4px;fill:var(--blue);font-weight:600">(0, 0)</text>`;
+ arrows.forEach((a,i)=>{g+=`<g transform="translate(${a.x},${-a.y})"><circle r="1.8" fill="#16181b" stroke="#fff" stroke-width=".6"/><text x="2.6" y="-2" style="font-size:4.2px;fill:#16181b;paint-order:stroke;stroke:#fff;stroke-width:1px;font-weight:600">${i+1}</text></g>`});
+ $('aSvg').innerHTML=g;$('aHxy').textContent=cn?'(x, y) com origem no canto':'(x, y)';
+ $('aTb').innerHTML=arrows.map((a,i)=>{const d=Math.hypot(a.x,a.y);return`<tr><td>F${i+1}</td><td class="n">(${f(a.x+o,1)}; ${f(a.y+o,1)})</td><td class="n">${f(d,2)} cm</td><td class="n"><b>${score(d)||'0 (fora)'}</b></td></tr>`}).join('')||'<tr><td colspan="4" class="note">Nenhuma flecha ainda.</td></tr>';
+ const tot=arrows.reduce((t,a)=>t+score(Math.hypot(a.x,a.y)),0);
+ $('aTot').textContent=arrows.length?`Total: ${tot} pontos · média ${f(tot/arrows.length,1)}`:'';
+ let h='';if(arrows.length){const a=arrows[arrows.length-1],d=Math.hypot(a.x,a.y),s=score(d),X=a.x+o,Yv=a.y+o;
+  h+=`<p>Flecha ${arrows.length}: ${s?`<span class="tag">${s} pontos</span>`:'<span class="tag r">fora do alvo</span>'}</p><div class="eq">d = √[(${f(X,1)} − ${o})² + (${f(Yv,1)} − ${o})²] = ${f(d,2)} cm</div>`;
+  if(arrows.length>1){const b=arrows[arrows.length-2],dd=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+   h+=`<div class="eq b">Entre F${arrows.length-1} e F${arrows.length}: distância ${f(dd,2)} cm · ponto médio (${f(mx+o,2)}; ${f(my+o,2)}) → zona ${score(Math.hypot(mx,my))||'fora'}</div>`}}
+ $('aLast').innerHTML=h;}
+draws.alvo=drawAlvo;
+$('aSvg').addEventListener('click',e=>{const s=$('aSvg');const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=s.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());arrows.push({x:Math.round(p.x*10)/10,y:Math.round(-p.y*10)/10});drawAlvo()});
+$('aGo').onclick=()=>{const o=$('aCanto').checked?61:0;const x=parseFloat($('aX').value),y=parseFloat($('aY').value);if(isNaN(x)||isNaN(y))return;arrows.push({x:x-o,y:y-o});drawAlvo()};
+$('aSerie').onclick=()=>{arrows=[{x:3,y:-4},{x:-10,y:6},{x:15,y:-20},{x:0,y:18.3},{x:-30,y:-30},{x:40,y:45}];drawAlvo()};
+$('aUndo').onclick=()=>{arrows.pop();drawAlvo()};
+$('aClr').onclick=()=>{arrows=[];drawAlvo()};
+$('aCanto').onchange=drawAlvo;
+
+/* =============== JOGO DO PARQUE =============== */
+const XM=20,YM=14,M=10;
+const KIND={
+ estadio:{n:'Estádio',w:5,h:4,a:1},piscina:{n:'Piscina',w:5,h:3,a:1},ginasio:{n:'Ginásio',w:4,h:3,a:1},quadra:{n:'Quadra',w:3,h:2,a:1},vila:{n:'Vila Olímpica',w:4,h:3,a:1},arenaX:{n:'Criar arena',w:3,h:3,a:1,x:1},
+ arvore:{n:'Árvore',w:1,h:1},flores:{n:'Flores',w:1,h:1},banco:{n:'Banco',w:1,h:1},poste:{n:'Poste de luz',w:1,h:1},bandeira:{n:'Bandeira',w:1,h:1},fonte:{n:'Fonte',w:1,h:1},pira:{n:'Pira olímpica',w:1,h:1},totem:{n:'Totem',w:1,h:1},decoX:{n:'Criar decoração',w:1,h:1,x:1}};
+const FLAG={'Brasil':['#009c3b','#ffdf00'],'Japão':['#ffffff','#bc002d'],'França':['#0055a4','#ef4135'],'Estados Unidos':['#3c3b6e','#b22234'],'Austrália':['#012169','#e4002b']};
+function sprite(t,w,h,u,c,nome){const W=w*u,H=h*u;c=c||FLAG.Brasil;
+ if(t==='arenaX'||t==='decoX'){const lab=nome||'?';const fs=Math.max(8,Math.min(u*.45,W/Math.max(3,lab.length*.62),H*.45));return`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="${Math.min(u*.3,6)}" fill="#ffffff" stroke="#555" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W/2}" y="${H/2+fs*.35}" text-anchor="middle" style="font-size:${fs}px;font-weight:700;fill:#16181b">${esc(lab)}</text>`}
+ if(['arvore','flores','banco','poste','bandeira','fonte','pira','totem'].includes(t)&&(w>1||h>1)){const k=Math.min(w,h),dx=(W-k*u)/2,dy=(H-k*u)/2;return`<g transform="translate(${dx},${dy})">${sprite(t,1,1,k*u,c)}</g>`}
+ switch(t){
+ case 'estadio':{const m=Math.min(W,H),p1=Math.min(u*.35,m*.12),p2=Math.min(u*.85,m*.28),vt=H>W;return`<rect width="${W}" height="${H}" rx="${Math.min(u*.4,m*.15)}" fill="#9aa3ad"/><rect x="${p1}" y="${p1}" width="${W-2*p1}" height="${H-2*p1}" rx="${m/2-p1}" fill="#c43d2b"/><rect x="${p2}" y="${p2}" width="${W-2*p2}" height="${H-2*p2}" rx="${m/2-p2}" fill="#3f9b5f"/>`+(vt?`<line y1="${H/2}" y2="${H/2}" x1="${p2}" x2="${W-p2}" stroke="#fff" stroke-width="1.5"/>`:`<line x1="${W/2}" x2="${W/2}" y1="${p2}" y2="${H-p2}" stroke="#fff" stroke-width="1.5"/>`)}
+ case 'piscina':{let l='';const vt=H>W;for(let i=1;i<8;i++)l+=vt?`<line y1="${u*.3}" y2="${H-u*.3}" x1="${u*.3+i*(W-u*.6)/8}" x2="${u*.3+i*(W-u*.6)/8}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>`:`<line x1="${u*.3}" x2="${W-u*.3}" y1="${u*.3+i*(H-u*.6)/8}" y2="${u*.3+i*(H-u*.6)/8}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>`;return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#d9e2ea"/><rect x="${u*.3}" y="${u*.3}" width="${W-u*.6}" height="${H-u*.6}" rx="${u*.15}" fill="#2e8bd8"/>${l}`}
+ case 'ginasio':return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#6b7f99"/><polygon points="0,0 ${W},0 ${W/2},${H/2}" fill="#7f94b0"/><polygon points="0,${H} ${W},${H} ${W/2},${H/2}" fill="#5a6d86"/><line x1="0" y1="0" x2="${W}" y2="${H}" stroke="#4b5b70"/><line x1="${W}" y1="0" x2="0" y2="${H}" stroke="#4b5b70"/>`;
+ case 'quadra':return`<rect width="${W}" height="${H}" rx="${u*.2}" fill="#e07a2e"/><rect x="${u*.25}" y="${u*.25}" width="${W-u*.5}" height="${H-u*.5}" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="${W/2}" x2="${W/2}" y1="${u*.25}" y2="${H-u*.25}" stroke="#fff" stroke-width="1.5"/><circle cx="${W/2}" cy="${H/2}" r="${u*.35}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+ case 'vila':{let b='';const cols=['#f4c95d','#ef8d6b','#8ecae6','#b5d99c'];for(let i=0;i<4;i++){const bx=(i%2)*W/2+u*.25,by=Math.floor(i/2)*H/2+u*.25;b+=`<rect x="${bx}" y="${by}" width="${W/2-u*.5}" height="${H/2-u*.5}" rx="3" fill="${cols[i]}" stroke="#16181b" stroke-opacity=".25"/><rect x="${bx+u*.2}" y="${by+u*.2}" width="${u*.3}" height="${u*.3}" fill="#fff" opacity=".8"/><rect x="${bx+u*.7}" y="${by+u*.2}" width="${u*.3}" height="${u*.3}" fill="#fff" opacity=".8"/>`}return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#c9d4c2"/>${b}`}
+ case 'arvore':return`<ellipse cx="${u*.5}" cy="${u*.88}" rx="${u*.3}" ry="${u*.08}" fill="#000" opacity=".15"/><rect x="${u*.44}" y="${u*.55}" width="${u*.12}" height="${u*.32}" fill="#7a4e2d"/><circle cx="${u*.5}" cy="${u*.42}" r="${u*.32}" fill="#2f8f4e"/><circle cx="${u*.4}" cy="${u*.34}" r="${u*.12}" fill="#4fb36c"/>`;
+ case 'flores':return`${[[.3,.35,'#e84a5f'],[.65,.3,'#f6c445'],[.5,.62,'#b56fd1'],[.25,.7,'#f6c445'],[.75,.68,'#e84a5f']].map(([x,y,cl])=>`<circle cx="${u*x}" cy="${u*y}" r="${u*.11}" fill="${cl}"/><circle cx="${u*x}" cy="${u*y}" r="${u*.04}" fill="#fff"/>`).join('')}`;
+ case 'banco':return`<rect x="${u*.15}" y="${u*.38}" width="${u*.7}" height="${u*.14}" rx="2" fill="#a86b3c"/><rect x="${u*.15}" y="${u*.56}" width="${u*.7}" height="${u*.12}" rx="2" fill="#8b5530"/><rect x="${u*.2}" y="${u*.68}" width="${u*.07}" height="${u*.16}" fill="#555"/><rect x="${u*.73}" y="${u*.68}" width="${u*.07}" height="${u*.16}" fill="#555"/>`;
+ case 'poste':return`<circle cx="${u*.5}" cy="${u*.25}" r="${u*.2}" fill="#ffe27a" opacity=".55"/><rect x="${u*.46}" y="${u*.25}" width="${u*.08}" height="${u*.62}" fill="#444"/><circle cx="${u*.5}" cy="${u*.25}" r="${u*.1}" fill="#ffd23f"/>`;
+ case 'bandeira':return`<rect x="${u*.28}" y="${u*.12}" width="${u*.06}" height="${u*.76}" fill="#555"/><rect x="${u*.34}" y="${u*.14}" width="${u*.46}" height="${u*.3}" fill="${c[0]}" stroke="#0002"/><rect x="${u*.34}" y="${u*.24}" width="${u*.46}" height="${u*.1}" fill="${c[1]}"/>`;
+ case 'fonte':return`<circle cx="${u*.5}" cy="${u*.5}" r="${u*.4}" fill="#b8c4cc"/><circle cx="${u*.5}" cy="${u*.5}" r="${u*.32}" fill="#4aa8e0"/><circle cx="${u*.5}" cy="${u*.5}" r="${u*.1}" fill="#dff1ff"/>`;
+ case 'pira':return`<polygon points="${u*.2},${u*.5} ${u*.8},${u*.5} ${u*.6},${u*.88} ${u*.4},${u*.88}" fill="#9a7b2f"/><path d="M${u*.5} ${u*.08} C${u*.75} ${u*.3} ${u*.7} ${u*.5} ${u*.5} ${u*.5} C${u*.3} ${u*.5} ${u*.25} ${u*.3} ${u*.5} ${u*.08}Z" fill="#ff8a1f"/><path d="M${u*.5} ${u*.24} C${u*.62} ${u*.36} ${u*.6} ${u*.48} ${u*.5} ${u*.48} C${u*.4} ${u*.48} ${u*.38} ${u*.36} ${u*.5} ${u*.24}Z" fill="#ffd23f"/>`;
+ case 'totem':return`<rect x="${u*.3}" y="${u*.12}" width="${u*.4}" height="${u*.72}" rx="3" fill="${c[0]}" stroke="#0003"/><text x="${u*.5}" y="${u*.58}" text-anchor="middle" style="font-size:${u*.38}px;fill:${c[1]};font-weight:700">★</text>`;}return''}
+const isA=t=>!!KIND[t].a;
+let G,gHist=[],tool='sel',selId=null,camA=null,drag=null;
+const GKEY='centralOlimpica-parque';const cores=()=>G.cores||FLAG[G.pais]||FLAG.Brasil;const nm=o=>o.nome||(KIND[o.t].x?(o.t==='arenaX'?'Arena criada':'Decoração criada'):KIND[o.t].n);
+const gEx=()=>({pais:'Brasil',cores:FLAG.Brasil.slice(),nome:'',items:[{id:1,t:'estadio',x:7,y:5,w:5,h:4},{id:2,t:'vila',x:1,y:9,w:4,h:3},{id:3,t:'piscina',x:14,y:9,w:5,h:3},{id:4,t:'pira',x:12,y:10,w:1,h:1},{id:5,t:'arvore',x:2,y:2,w:1,h:1},{id:6,t:'arvore',x:4,y:2,w:1,h:1},{id:7,t:'flores',x:3,y:3,w:1,h:1},{id:8,t:'bandeira',x:6,y:11,w:1,h:1}],paths:[[2,1],[1,3]],next:9});
+G=store.get(GKEY,null);if(!G){const old=store.get('centralOlimpica-jogo-Brasil',null);G=old?Object.assign(old,{pais:'Brasil',cores:FLAG.Brasil.slice()}):gEx()}
+const gSave=()=>store.set(GKEY,G);
+const gPush=()=>{gHist.push(JSON.stringify(G));if(gHist.length>80)gHist.shift()};
+const ctr=o=>({x:o.x+o.w/2,y:o.y+o.h/2});
+const overl=(o,ign)=>G.items.some(p=>p.id!==ign&&o.x<p.x+p.w&&o.x+o.w>p.x&&o.y<p.y+p.h&&o.y+o.h>p.y);
+const iconSvg=t=>{const k=KIND[t],s=k.a?34/Math.max(k.w,k.h):34;return`<svg viewBox="0 0 ${k.w*s} ${k.h*s}" aria-hidden="true">${sprite(t,k.w,k.h,s,cores(),'+')}</svg>`};
+function palette(){const mk=t=>`<button class="piece${tool===t?' on':''}" data-t="${t}">${iconSvg(t)}${esc(KIND[t].n)}</button>`;
+ $('palA').innerHTML=Object.keys(KIND).filter(isA).map(mk).join('');$('palD').innerHTML=Object.keys(KIND).filter(t=>!isA(t)).map(mk).join('');
+ $('gSel').classList.toggle('on',tool==='sel');$('gCam').classList.toggle('on',tool==='cam');}
+let geom={};
+function drawG(){const s=$('gSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const u=Math.min(W/XM,H/YM),ox=(W-u*XM)/2,oy=(H-u*YM)/2;geom={u,ox,oy};
+ const X=c=>ox+c*u,Y=r=>oy+(YM-r)*u;const cc=cores();
+ let g=`<rect x="${ox}" y="${oy}" width="${XM*u}" height="${YM*u}" fill="#cfe8c3"/>`;
+ for(let i=0;i<=XM;i++)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${oy}" y2="${oy+YM*u}" stroke="#fff" stroke-opacity=".7"/>`;
+ for(let j=0;j<=YM;j++)g+=`<line x1="${ox}" x2="${ox+XM*u}" y1="${Y(j)}" y2="${Y(j)}" stroke="#fff" stroke-opacity=".7"/>`;
+ G.paths.forEach(([a,b])=>{const A=G.items.find(o=>o.id===a),B=G.items.find(o=>o.id===b);if(!A||!B)return;const p=ctr(A),q=ctr(B);g+=`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="#e9dcc0" stroke-width="${u*.55}" stroke-linecap="round"/><line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="#c9b68e" stroke-width="1.5" stroke-dasharray="4 5"/>`});
+ const ord=[...G.items].sort((a,b)=>(isA(b.t)?1:0)-(isA(a.t)?1:0));
+ ord.forEach(o=>{const k=KIND[o.t];g+=`<g data-id="${o.id}" transform="translate(${X(o.x)},${Y(o.y+o.h)})" style="cursor:grab"><rect width="${o.w*u}" height="${o.h*u}" fill="transparent"/>`+sprite(o.t,o.w,o.h,u,cc,nm(o))+
+  (isA(o.t)&&!k.x?`<text x="${o.w*u/2}" y="${o.h*u-6}" text-anchor="middle" style="fill:#16181b;font-weight:700;font-size:${Math.max(11,Math.min(u*.42,o.w*u/Math.max(4,nm(o).length*.6)))}px;paint-order:stroke;stroke:#fff;stroke-width:3px">${esc(nm(o))}</text>`:'')+
+  (o.id===selId||o.id===camA?`<rect x="-3" y="-3" width="${o.w*u+6}" height="${o.h*u+6}" fill="none" stroke="${o.id===camA?'#c43d2b':'#e0a91b'}" stroke-width="3" rx="6"/>`:'')+`</g>`});
+ s.innerHTML=g;panelG();}
+let dlT=null;const drawLater=()=>{clearTimeout(dlT);dlT=setTimeout(()=>{const a=document.activeElement&&document.activeElement.id;const pos=a==='gPNome'?$('gPNome').selectionStart:null;drawG();if(a==='gPNome'){const i=$('gPNome');i.focus();i.setSelectionRange(pos,pos)}},250)};
+function panelG(){const it=G.items,n=t=>it.filter(o=>o.t===t).length,ar=it.filter(o=>isA(o.t)),dec=it.length-ar.length;
+ const vila=it.find(o=>o.t==='vila');const linked=(a,b)=>G.paths.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a));
+ const outras=ar.filter(o=>o.t!=='vila');const tudoLigado=vila&&outras.length>0&&outras.every(o=>linked(vila.id,o.id));
+ const ms=[[n('estadio')>0&&!!vila,'Coloque o Estádio e a Vila Olímpica'],[outras.length>=3,'Construa pelo menos 3 arenas além da Vila'],[!!tudoLigado,'Ligue a Vila Olímpica a todas as arenas com caminhos'],[n('pira')>0,'Acenda a pira olímpica'],[n('arvore')>=6,`Plante pelo menos 6 árvores (${n('arvore')}/6)`],[dec>=15,`Use pelo menos 15 decorações (${dec}/15)`]];
+ const ok=ms.filter(m=>m[0]).length;
+ $('gMis').innerHTML=ms.map(([v,t])=>`<li class="${v?'ok':''}"><span>${v?'✔':'○'}</span><span>${t}</span></li>`).join('');
+ $('gMed').textContent=ok===6?'🥇 Parque completo!':`${ok} de 6 missões`;
+ const area=ar.reduce((t,o)=>t+o.w*o.h*M*M,0),tot=XM*YM*M*M;
+ const caminhos=G.paths.map(([a,b])=>{const A=it.find(o=>o.id===a),B=it.find(o=>o.id===b);return A&&B?Math.hypot(ctr(A).x-ctr(B).x,ctr(A).y-ctr(B).y)*M:0}).reduce((t,v)=>t+v,0);
+ $('gNum').innerHTML=`<table><tbody><tr><td>Área do parque</td><td class="n">${f(XM*M)} m × ${f(YM*M)} m = ${f(tot)} m²</td></tr><tr><td>Área das arenas</td><td class="n">${f(area)} m² (${f(100*area/tot,1)}%)</td></tr><tr><td>Arenas</td><td class="n">${ar.length}</td></tr><tr><td>Decorações</td><td class="n">${dec}</td></tr><tr><td>Caminhos</td><td class="n">${G.paths.length} · ${f(caminhos,0)} m no total</td></tr></tbody></table>`;
+ const o=it.find(p=>p.id===selId);
+ if(!o){$('gInfo').innerHTML='<p class="note">Toque numa peça do parque para ver a posição e as medidas.</p>';return}
+ const c=ctr(o),k=KIND[o.t];const lig=G.paths.filter(([a,b])=>a===o.id||b===o.id).map(([a,b])=>{const other=it.find(p=>p.id===(a===o.id?b:a));if(!other)return'';const d=Math.hypot(c.x-ctr(other).x,c.y-ctr(other).y)*M;return`<li>até ${esc(nm(other))}: ${f(d,1)} m</li>`}).join('');
+ $('gInfo').innerHTML=`<p class="big" style="font-size:26px">${esc(nm(o))}</p><label style="display:block;margin-bottom:8px">Nome no mapa<input type="text" id="gPNome" maxlength="30" value="${esc(o.nome||'')}" placeholder="${esc(k.x?'Escreva o nome':k.n)}" style="width:100%"></label><div class="szr" style="margin-bottom:6px"><span style="min-width:112px">Largura</span><button data-sz="w-1" aria-label="Diminuir largura">−</button><b>${o.w}</b><button data-sz="w1" aria-label="Aumentar largura">+</button><span class="note">${f(o.w*M)} m</span></div><div class="szr" style="margin-bottom:8px"><span style="min-width:112px">Comprimento</span><button data-sz="h-1" aria-label="Diminuir comprimento">−</button><b>${o.h}</b><button data-sz="h1" aria-label="Aumentar comprimento">+</button><span class="note">${f(o.h*M)} m</span></div><table><tbody><tr><td>Centro no plano</td><td class="n">(${f(c.x,1)}; ${f(c.y,1)})</td></tr>${isA(o.t)?`<tr><td>Medidas</td><td class="n">${f(o.w*M)} m × ${f(o.h*M)} m</td></tr><tr><td>Área</td><td class="n">${f(o.w*o.h*M*M)} m²</td></tr><tr><td>Perímetro</td><td class="n">${f(2*(o.w+o.h)*M)} m</td></tr>`:''}</tbody></table>${lig?`<p class="note" style="margin:8px 0 2px">Caminhos:</p><ul class="plain">${lig}</ul>`:''}<div class="row"><button id="gRot">Girar</button><button id="gDel">Remover</button></div>`;
+ $('gPNome').oninput=e=>{o.nome=e.target.value.slice(0,30);gSave();drawLater()};
+ $('gInfo').querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const d=b.dataset.sz,dim=d[0],v=+d.slice(1);const t={...o};t[dim]=Math.max(1,Math.min(dim==='w'?XM:YM,t[dim]+v));if(t.x+t.w>XM)t.x=XM-t.w;if(t.y+t.h>YM)t.y=YM-t.h;if(t[dim]===o[dim])return;if(overl(t,o.id)){$('gMsg').textContent='Não há espaço para aumentar aqui: mova a peça antes.';return}gPush();Object.assign(o,t);gSave();drawG()});
+ const r=$('gRot');if(r)r.onclick=()=>{const t={...o,w:o.h,h:o.w};if(t.x+t.w>XM)t.x=XM-t.w;if(t.y+t.h>YM)t.y=YM-t.h;if(overl(t,o.id)){$('gMsg').textContent='Não há espaço para girar aqui.';return}gPush();Object.assign(o,t);gSave();drawG()};
+ $('gDel').onclick=()=>{gPush();G.items=G.items.filter(p=>p.id!==o.id);G.paths=G.paths.filter(([a,b])=>a!==o.id&&b!==o.id);selId=null;gSave();drawG()};}
+const cellAt=e=>{const r=$('gSvg').getBoundingClientRect(),{u,ox,oy}=geom;return{cx:(e.clientX-r.left-ox)/u,cy:YM-(e.clientY-r.top-oy)/u}};
+const itemAt=e=>{const g=e.target.closest&&e.target.closest('g[data-id]');return g?G.items.find(o=>o.id===+g.dataset.id):null};
+$('gSvg').addEventListener('pointerdown',e=>{if(!geom.u)return;const {cx,cy}=cellAt(e);if(cx<0||cy<0||cx>XM||cy>YM)return;const hit=itemAt(e);$('gMsg').textContent='';
+ if(tool==='cam'){if(!hit)return;if(camA===null){camA=hit.id;drawG();return}if(camA!==hit.id&&!G.paths.some(([a,b])=>(a===camA&&b===hit.id)||(a===hit.id&&b===camA))){gPush();G.paths.push([camA,hit.id]);gSave()}camA=null;drawG();return}
+ if(tool==='sel'){if(!hit){selId=null;drawG();return}selId=hit.id;drag={id:hit.id,dx:cx-hit.x,dy:cy-hit.y,moved:false,start:JSON.stringify(G)};$('gSvg').setPointerCapture(e.pointerId);drawG();return}
+ const k=KIND[tool];const o={id:G.next,t:tool,x:Math.floor(cx-(k.w-1)/2),y:Math.floor(cy-(k.h-1)/2),w:k.w,h:k.h};o.x=Math.max(0,Math.min(XM-o.w,o.x));o.y=Math.max(0,Math.min(YM-o.h,o.y));
+ if(overl(o)){$('gMsg').textContent='Esse lugar já está ocupado.';return}gPush();G.items.push(o);G.next++;selId=o.id;gSave();drawG();if(k.x){$('gMsg').textContent='Escreva o nome da peça no quadro “Peça selecionada”.';setTimeout(()=>{const i=$('gPNome');if(i)i.focus()},50)}});
+$('gSvg').addEventListener('pointermove',e=>{if(!drag)return;const o=G.items.find(p=>p.id===drag.id);if(!o)return;const {cx,cy}=cellAt(e);const t={...o,x:Math.round(cx-drag.dx),y:Math.round(cy-drag.dy)};t.x=Math.max(0,Math.min(XM-t.w,t.x));t.y=Math.max(0,Math.min(YM-t.h,t.y));if((t.x!==o.x||t.y!==o.y)&&!overl(t,o.id)){o.x=t.x;o.y=t.y;drag.moved=true;drawG()}});
+const endDrag=()=>{if(drag&&drag.moved){gHist.push(drag.start);gSave()}drag=null};
+$('gSvg').addEventListener('pointerup',endDrag);$('gSvg').addEventListener('pointercancel',endDrag);
+const setTool=t=>{tool=t;camA=null;palette();$('gMsg').textContent=t==='cam'?'Toque em duas peças para ligar com um caminho.':t==='sel'?'':'Toque na malha para colocar: '+KIND[t].n+'.'};
+$('palA').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
+$('palD').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
+$('gSel').onclick=()=>setTool('sel');$('gCam').onclick=()=>setTool('cam');
+$('gUndo').onclick=()=>{if(!gHist.length)return;G=JSON.parse(gHist.pop());selId=null;gSave();drawG()};
+$('gClr').onclick=()=>{gPush();G={pais:G.pais,cores:G.cores,nome:G.nome,items:[],paths:[],next:1};selId=null;gSave();drawG();$('gMsg').textContent='Parque limpo. Use Desfazer para voltar.'};
+const syncPais=()=>{$('gPais').value=G.pais||'';const c=cores();$('gC1').value=c[0];$('gC2').value=c[1]};
+$('gPais').oninput=()=>{G.pais=$('gPais').value.slice(0,30);if(FLAG[G.pais.trim()]){G.cores=FLAG[G.pais.trim()].slice();$('gC1').value=G.cores[0];$('gC2').value=G.cores[1]}gSave();palette();drawG()};
+$('gC1').oninput=$('gC2').oninput=()=>{G.cores=[$('gC1').value,$('gC2').value];gSave();palette();drawG()};
+$('gNome').oninput=()=>{G.nome=$('gNome').value;$('gTitle').textContent=G.nome||'Monte o Parque Olímpico';gSave()};
+$('gCopy').onclick=async()=>{const it=G.items;let t=`${G.nome||'Parque Olímpico'} – ${G.pais||'país sem nome'} (cada quadradinho = 10 m)\n\nArenas:\n`+it.filter(o=>isA(o.t)).map(o=>{const c=ctr(o);return`- ${nm(o)}: centro (${f(c.x,1)}; ${f(c.y,1)}), ${f(o.w*M)} m × ${f(o.h*M)} m = ${f(o.w*o.h*M*M)} m²`}).join('\n');
+ const cnt={};it.filter(o=>!isA(o.t)).forEach(o=>cnt[nm(o)]=(cnt[nm(o)]||0)+1);t+='\n\nDecorações: '+(Object.entries(cnt).map(([k,v])=>`${v} ${k}`).join(', ')||'nenhuma');
+ t+='\n\nCaminhos:\n'+G.paths.map(([a,b])=>{const A=it.find(o=>o.id===a),B=it.find(o=>o.id===b);if(!A||!B)return'';return`- ${nm(A)} – ${nm(B)}: ${f(Math.hypot(ctr(A).x-ctr(B).x,ctr(A).y-ctr(B).y)*M,1)} m`}).filter(Boolean).join('\n');
+ t+='\n\nCódigo do parque (cole na Central para abrir):\n'+gCode();try{await navigator.clipboard.writeText(t);$('gMsg').textContent='Resumo copiado, com o código do parque no final.'}catch(e){$('gMsg').textContent='Não foi possível copiar neste navegador.'}};
+
+const b64e=str=>{const by=new TextEncoder().encode(str);let bin='';by.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)};
+const b64d=b=>{const bin=atob(b);const by=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(by)};
+const gCode=()=>'PARQUE1:'+b64e(JSON.stringify({p:G.pais||'',c:cores(),n:G.nome||'',i:G.items.map(o=>[o.t,o.x,o.y,o.w,o.h,o.nome||'',o.id]),k:G.paths}));
+function parseCode(txt){const m=String(txt).replace(/\s+/g,'').match(/PARQUE1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const d=JSON.parse(b64d(m[1]));
+ const hex=v=>/^#[0-9a-fA-F]{6}$/.test(v)?v:null;const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+ const items=[],ids=new Set();(Array.isArray(d.i)?d.i:[]).slice(0,400).forEach(a=>{if(!Array.isArray(a)||!KIND[a[0]])return;const [t,x,y,w,h,nome,id]=a;const o={id:Number.isInteger(id)?id:items.length+1,t,x:+x|0,y:+y|0,w:Math.max(1,Math.min(XM,+w|0)),h:Math.max(1,Math.min(YM,+h|0))};o.x=Math.max(0,Math.min(XM-o.w,o.x));o.y=Math.max(0,Math.min(YM-o.h,o.y));if(str(nome,30))o.nome=str(nome,30);if(ids.has(o.id))return;ids.add(o.id);items.push(o)});
+ const paths=(Array.isArray(d.k)?d.k:[]).filter(q=>Array.isArray(q)&&ids.has(q[0])&&ids.has(q[1])).map(q=>[q[0],q[1]]).slice(0,400);
+ const cc=Array.isArray(d.c)&&hex(d.c[0])&&hex(d.c[1])?[d.c[0],d.c[1]]:FLAG.Brasil.slice();
+ return{pais:str(d.p,30),cores:cc,nome:str(d.n,40),items,paths,next:Math.max(0,...items.map(o=>o.id))+1}}
+$('gCode').onclick=async()=>{try{await navigator.clipboard.writeText(gCode());$('gMsg').textContent='Código copiado. Guarde-o (por exemplo, mande para o professor) e cole no computador da apresentação.'}catch(e){$('gIn').value=gCode();$('gMsg').textContent='Não foi possível copiar sozinho: o código está na caixa “Abrir um parque pelo código”. Selecione e copie.'}};
+$('gLoad').onclick=()=>{try{const n=parseCode($('gIn').value);gPush();G=n;selId=null;camA=null;gSave();$('gNome').value=G.nome;$('gTitle').textContent=G.nome||'Monte o Parque Olímpico';syncPais();palette();drawG();$('gLMsg').textContent='Parque aberto'+(G.nome?': '+G.nome:'')+'.'}catch(e){$('gLMsg').textContent='Código inválido. Confira se copiou o código inteiro, começando com PARQUE1:'}};
+draws.parque=drawG;
+const roG=new ResizeObserver(drawG);roG.observe($('gSvg'));
+$('gNome').value=G.nome||'';if(G.nome)$('gTitle').textContent=G.nome;syncPais();palette();
+
+route();
+}
+</script>
+</body>
+</html>

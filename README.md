@@ -50,3 +50,10 @@ Para atualizar o jogo, basta enviar os arquivos novos para o repositório: o Git
 
 - O salvamento automático fica no navegador de cada aparelho. Se o navegador apagar os dados (aba anônima, limpeza de histórico), o parque se perde. Por isso, peça que os grupos salvem o código ao final.
 - O jogo funciona no computador e no celular. No celular, o mapa pode ser arrastado para os lados.
+
+## Central Olímpica
+
+A Central Olímpica (laboratórios, gráficos e o monte o parque simples) também está publicada aqui, sem login:
+**https://guileandro.github.io/jogo_parque_REC/central/**
+
+Ela funciona inteira no navegador e guarda o progresso só no próprio computador (localStorage).
