@@ -31,7 +31,7 @@ Não precisa de servidor nem de banco de dados. O parque fica salvo no próprio 
 2. O grupo envia o código ou o arquivo para o professor.
 3. Na apresentação, o professor toca em **Abrir código**, cola o código (ou escolhe o arquivo) e depois em **Modo apresentação**.
 
-Códigos copiados da Central Olímpica (que começam com `PARQUE1:`) também abrem aqui.
+Códigos antigos que começam com `PARQUE1:` também abrem aqui.
 
 ## Como publicar no GitHub Pages
 
@@ -53,7 +53,7 @@ Para atualizar o jogo, basta enviar os arquivos novos para o repositório: o Git
 
 ## Central Olímpica
 
-A Central Olímpica (laboratórios, gráficos e o monte o parque simples) também está publicada aqui, sem login:
+A Central Olímpica (laboratórios dos estudos de caso: medalhas, pista e piscina, reta dos recordes e alvo) também está publicada aqui, sem login:
 **https://guileandro.github.io/jogo_parque_REC/central/**
 
 Ela funciona inteira no navegador e guarda o progresso só no próprio computador (localStorage).

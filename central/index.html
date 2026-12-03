@@ -93,13 +93,13 @@ input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line
 <header class="top">
 <svg class="lanes" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><path d="M-50 40 H1250"/><path d="M-50 80 H1250"/><path d="M-50 120 H1250"/><path d="M-50 160 H1250"/></g><g fill="#fff"><rect x="980" y="40" width="12" height="40"/><rect x="1010" y="80" width="12" height="40"/><rect x="1040" y="120" width="12" height="40"/></g></svg>
 <h1>Central Olímpica</h1>
-<p>Laboratórios dos estudos de caso e o jogo de montar o Parque Olímpico do Festival Olímpico dos Países-Sede.</p>
+<p>Laboratórios dos estudos de caso do Festival Olímpico dos Países-Sede. O parque é montado no jogo Parque Olímpico.</p>
 <nav id="nav">
 <a href="#medalhas">Medalhas</a>
 <a href="#pista">Pista e piscina</a>
 <a href="#reta">Reta dos recordes</a>
 <a href="#alvo">Alvo olímpico</a>
-<a href="#parque">Monte o Parque</a>
+<a href="https://guileandro.github.io/jogo_parque_REC/" target="_blank" rel="noopener">Jogo Parque Olímpico ↗</a>
 </nav>
 </header>
 <main>
@@ -180,34 +180,6 @@ input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line
 </div>
 </section>
 
-<!-- ======================= PARQUE ======================= -->
-<section class="view" id="v-parque">
-<div class="head"><h2 id="gTitle">Monte o Parque Olímpico</h2><p>Escolha uma peça e toque na malha para colocar. Arraste para mudar de lugar. Toque numa peça para mudar o tamanho, girar ou dar um nome. Cada quadradinho tem 10 m × 10 m.</p></div>
-<div class="row">
-<label>País <input type="text" id="gPais" list="gPaises" maxlength="30" placeholder="Escreva o país"></label><datalist id="gPaises"><option value="Brasil"><option value="Japão"><option value="França"><option value="Estados Unidos"><option value="Austrália"></datalist>
-<label>Cores da bandeira <input type="color" id="gC1" value="#009c3b" aria-label="Cor 1 da bandeira"> <input type="color" id="gC2" value="#ffdf00" aria-label="Cor 2 da bandeira"></label>
-<label>Nome do parque <input type="text" id="gNome" placeholder="ex.: Parque Rio Vivo" maxlength="40"></label>
-</div>
-<div class="game">
-<div class="pal card">
-<h3>Arenas</h3><div class="pieces" id="palA"></div>
-<h3 style="margin-top:12px">Decorações</h3><div class="pieces" id="palD"></div>
-<h3 style="margin-top:12px">Ferramentas</h3>
-<div class="pieces"><button id="gSel" class="piece on" title="Selecionar e mover"><span class="ic">✋</span>Mover</button><button id="gCam" class="piece" title="Ligar duas peças com um caminho"><span class="ic">〰</span>Caminho</button></div>
-</div>
-<div>
-<div class="fig board" id="gFig"><svg id="gSvg" role="img" aria-label="Malha do Parque Olímpico"></svg></div>
-<div class="row"><button id="gUndo">Desfazer</button><button id="gClr">Começar de novo</button><button id="gCode" class="pri">Copiar código do parque</button><button id="gCopy">Copiar resumo do parque</button><span id="gMsg" class="note"></span></div>
-<p class="note">O parque fica salvo neste aparelho. Para levar o parque para outro computador (por exemplo, o da apresentação), use “Copiar código do parque”, guarde o código e cole aqui.</p>
-<div class="card" style="margin-top:10px"><h3>Abrir um parque pelo código</h3><p class="note">Cole o código que o grupo copiou. O parque aberto substitui o que está na tela; use Desfazer para voltar.</p><textarea id="gIn" rows="3" placeholder="PARQUE1:..." style="width:100%;font:13px monospace"></textarea><div class="row"><button id="gLoad" class="pri">Abrir parque</button><span id="gLMsg" class="note"></span></div></div>
-</div>
-<div>
-<div class="card"><h3>Missões</h3><ul class="plain miss" id="gMis"></ul><p id="gMed" class="big" style="margin-top:8px;font-size:28px"></p></div>
-<div class="card" style="margin-top:14px"><h3>Peça selecionada</h3><div id="gInfo"><p class="note">Toque numa peça do parque para ver a posição e as medidas.</p></div></div>
-<div class="card" style="margin-top:14px"><h3>Números do parque</h3><div id="gNum"></div></div>
-</div>
-</div>
-</section>
 </main>
 
 <script>
@@ -219,7 +191,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- rotas ---------- */
-const views=['medalhas','pista','reta','alvo','parque'];
+const views=['medalhas','pista','reta','alvo'];
 const draws={};
 function route(){const h=(location.hash||'#medalhas').slice(1);const v=views.includes(h)?h:'medalhas';
  for(const n of views){$('v-'+n).classList.toggle('on',n===v)}
@@ -334,113 +306,6 @@ $('aSerie').onclick=()=>{arrows=[{x:3,y:-4},{x:-10,y:6},{x:15,y:-20},{x:0,y:18.3
 $('aUndo').onclick=()=>{arrows.pop();drawAlvo()};
 $('aClr').onclick=()=>{arrows=[];drawAlvo()};
 $('aCanto').onchange=drawAlvo;
-
-/* =============== JOGO DO PARQUE =============== */
-const XM=20,YM=14,M=10;
-const KIND={
- estadio:{n:'Estádio',w:5,h:4,a:1},piscina:{n:'Piscina',w:5,h:3,a:1},ginasio:{n:'Ginásio',w:4,h:3,a:1},quadra:{n:'Quadra',w:3,h:2,a:1},vila:{n:'Vila Olímpica',w:4,h:3,a:1},arenaX:{n:'Criar arena',w:3,h:3,a:1,x:1},
- arvore:{n:'Árvore',w:1,h:1},flores:{n:'Flores',w:1,h:1},banco:{n:'Banco',w:1,h:1},poste:{n:'Poste de luz',w:1,h:1},bandeira:{n:'Bandeira',w:1,h:1},fonte:{n:'Fonte',w:1,h:1},pira:{n:'Pira olímpica',w:1,h:1},totem:{n:'Totem',w:1,h:1},decoX:{n:'Criar decoração',w:1,h:1,x:1}};
-const FLAG={'Brasil':['#009c3b','#ffdf00'],'Japão':['#ffffff','#bc002d'],'França':['#0055a4','#ef4135'],'Estados Unidos':['#3c3b6e','#b22234'],'Austrália':['#012169','#e4002b']};
-function sprite(t,w,h,u,c,nome){const W=w*u,H=h*u;c=c||FLAG.Brasil;
- if(t==='arenaX'||t==='decoX'){const lab=nome||'?';const fs=Math.max(8,Math.min(u*.45,W/Math.max(3,lab.length*.62),H*.45));return`<rect x="1" y="1" width="${W-2}" height="${H-2}" rx="${Math.min(u*.3,6)}" fill="#ffffff" stroke="#555" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W/2}" y="${H/2+fs*.35}" text-anchor="middle" style="font-size:${fs}px;font-weight:700;fill:#16181b">${esc(lab)}</text>`}
- if(['arvore','flores','banco','poste','bandeira','fonte','pira','totem'].includes(t)&&(w>1||h>1)){const k=Math.min(w,h),dx=(W-k*u)/2,dy=(H-k*u)/2;return`<g transform="translate(${dx},${dy})">${sprite(t,1,1,k*u,c)}</g>`}
- switch(t){
- case 'estadio':{const m=Math.min(W,H),p1=Math.min(u*.35,m*.12),p2=Math.min(u*.85,m*.28),vt=H>W;return`<rect width="${W}" height="${H}" rx="${Math.min(u*.4,m*.15)}" fill="#9aa3ad"/><rect x="${p1}" y="${p1}" width="${W-2*p1}" height="${H-2*p1}" rx="${m/2-p1}" fill="#c43d2b"/><rect x="${p2}" y="${p2}" width="${W-2*p2}" height="${H-2*p2}" rx="${m/2-p2}" fill="#3f9b5f"/>`+(vt?`<line y1="${H/2}" y2="${H/2}" x1="${p2}" x2="${W-p2}" stroke="#fff" stroke-width="1.5"/>`:`<line x1="${W/2}" x2="${W/2}" y1="${p2}" y2="${H-p2}" stroke="#fff" stroke-width="1.5"/>`)}
- case 'piscina':{let l='';const vt=H>W;for(let i=1;i<8;i++)l+=vt?`<line y1="${u*.3}" y2="${H-u*.3}" x1="${u*.3+i*(W-u*.6)/8}" x2="${u*.3+i*(W-u*.6)/8}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>`:`<line x1="${u*.3}" x2="${W-u*.3}" y1="${u*.3+i*(H-u*.6)/8}" y2="${u*.3+i*(H-u*.6)/8}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>`;return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#d9e2ea"/><rect x="${u*.3}" y="${u*.3}" width="${W-u*.6}" height="${H-u*.6}" rx="${u*.15}" fill="#2e8bd8"/>${l}`}
- case 'ginasio':return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#6b7f99"/><polygon points="0,0 ${W},0 ${W/2},${H/2}" fill="#7f94b0"/><polygon points="0,${H} ${W},${H} ${W/2},${H/2}" fill="#5a6d86"/><line x1="0" y1="0" x2="${W}" y2="${H}" stroke="#4b5b70"/><line x1="${W}" y1="0" x2="0" y2="${H}" stroke="#4b5b70"/>`;
- case 'quadra':return`<rect width="${W}" height="${H}" rx="${u*.2}" fill="#e07a2e"/><rect x="${u*.25}" y="${u*.25}" width="${W-u*.5}" height="${H-u*.5}" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="${W/2}" x2="${W/2}" y1="${u*.25}" y2="${H-u*.25}" stroke="#fff" stroke-width="1.5"/><circle cx="${W/2}" cy="${H/2}" r="${u*.35}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
- case 'vila':{let b='';const cols=['#f4c95d','#ef8d6b','#8ecae6','#b5d99c'];for(let i=0;i<4;i++){const bx=(i%2)*W/2+u*.25,by=Math.floor(i/2)*H/2+u*.25;b+=`<rect x="${bx}" y="${by}" width="${W/2-u*.5}" height="${H/2-u*.5}" rx="3" fill="${cols[i]}" stroke="#16181b" stroke-opacity=".25"/><rect x="${bx+u*.2}" y="${by+u*.2}" width="${u*.3}" height="${u*.3}" fill="#fff" opacity=".8"/><rect x="${bx+u*.7}" y="${by+u*.2}" width="${u*.3}" height="${u*.3}" fill="#fff" opacity=".8"/>`}return`<rect width="${W}" height="${H}" rx="${u*.3}" fill="#c9d4c2"/>${b}`}
- case 'arvore':return`<ellipse cx="${u*.5}" cy="${u*.88}" rx="${u*.3}" ry="${u*.08}" fill="#000" opacity=".15"/><rect x="${u*.44}" y="${u*.55}" width="${u*.12}" height="${u*.32}" fill="#7a4e2d"/><circle cx="${u*.5}" cy="${u*.42}" r="${u*.32}" fill="#2f8f4e"/><circle cx="${u*.4}" cy="${u*.34}" r="${u*.12}" fill="#4fb36c"/>`;
- case 'flores':return`${[[.3,.35,'#e84a5f'],[.65,.3,'#f6c445'],[.5,.62,'#b56fd1'],[.25,.7,'#f6c445'],[.75,.68,'#e84a5f']].map(([x,y,cl])=>`<circle cx="${u*x}" cy="${u*y}" r="${u*.11}" fill="${cl}"/><circle cx="${u*x}" cy="${u*y}" r="${u*.04}" fill="#fff"/>`).join('')}`;
- case 'banco':return`<rect x="${u*.15}" y="${u*.38}" width="${u*.7}" height="${u*.14}" rx="2" fill="#a86b3c"/><rect x="${u*.15}" y="${u*.56}" width="${u*.7}" height="${u*.12}" rx="2" fill="#8b5530"/><rect x="${u*.2}" y="${u*.68}" width="${u*.07}" height="${u*.16}" fill="#555"/><rect x="${u*.73}" y="${u*.68}" width="${u*.07}" height="${u*.16}" fill="#555"/>`;
- case 'poste':return`<circle cx="${u*.5}" cy="${u*.25}" r="${u*.2}" fill="#ffe27a" opacity=".55"/><rect x="${u*.46}" y="${u*.25}" width="${u*.08}" height="${u*.62}" fill="#444"/><circle cx="${u*.5}" cy="${u*.25}" r="${u*.1}" fill="#ffd23f"/>`;
- case 'bandeira':return`<rect x="${u*.28}" y="${u*.12}" width="${u*.06}" height="${u*.76}" fill="#555"/><rect x="${u*.34}" y="${u*.14}" width="${u*.46}" height="${u*.3}" fill="${c[0]}" stroke="#0002"/><rect x="${u*.34}" y="${u*.24}" width="${u*.46}" height="${u*.1}" fill="${c[1]}"/>`;
- case 'fonte':return`<circle cx="${u*.5}" cy="${u*.5}" r="${u*.4}" fill="#b8c4cc"/><circle cx="${u*.5}" cy="${u*.5}" r="${u*.32}" fill="#4aa8e0"/><circle cx="${u*.5}" cy="${u*.5}" r="${u*.1}" fill="#dff1ff"/>`;
- case 'pira':return`<polygon points="${u*.2},${u*.5} ${u*.8},${u*.5} ${u*.6},${u*.88} ${u*.4},${u*.88}" fill="#9a7b2f"/><path d="M${u*.5} ${u*.08} C${u*.75} ${u*.3} ${u*.7} ${u*.5} ${u*.5} ${u*.5} C${u*.3} ${u*.5} ${u*.25} ${u*.3} ${u*.5} ${u*.08}Z" fill="#ff8a1f"/><path d="M${u*.5} ${u*.24} C${u*.62} ${u*.36} ${u*.6} ${u*.48} ${u*.5} ${u*.48} C${u*.4} ${u*.48} ${u*.38} ${u*.36} ${u*.5} ${u*.24}Z" fill="#ffd23f"/>`;
- case 'totem':return`<rect x="${u*.3}" y="${u*.12}" width="${u*.4}" height="${u*.72}" rx="3" fill="${c[0]}" stroke="#0003"/><text x="${u*.5}" y="${u*.58}" text-anchor="middle" style="font-size:${u*.38}px;fill:${c[1]};font-weight:700">★</text>`;}return''}
-const isA=t=>!!KIND[t].a;
-let G,gHist=[],tool='sel',selId=null,camA=null,drag=null;
-const GKEY='centralOlimpica-parque';const cores=()=>G.cores||FLAG[G.pais]||FLAG.Brasil;const nm=o=>o.nome||(KIND[o.t].x?(o.t==='arenaX'?'Arena criada':'Decoração criada'):KIND[o.t].n);
-const gEx=()=>({pais:'Brasil',cores:FLAG.Brasil.slice(),nome:'',items:[{id:1,t:'estadio',x:7,y:5,w:5,h:4},{id:2,t:'vila',x:1,y:9,w:4,h:3},{id:3,t:'piscina',x:14,y:9,w:5,h:3},{id:4,t:'pira',x:12,y:10,w:1,h:1},{id:5,t:'arvore',x:2,y:2,w:1,h:1},{id:6,t:'arvore',x:4,y:2,w:1,h:1},{id:7,t:'flores',x:3,y:3,w:1,h:1},{id:8,t:'bandeira',x:6,y:11,w:1,h:1}],paths:[[2,1],[1,3]],next:9});
-G=store.get(GKEY,null);if(!G){const old=store.get('centralOlimpica-jogo-Brasil',null);G=old?Object.assign(old,{pais:'Brasil',cores:FLAG.Brasil.slice()}):gEx()}
-const gSave=()=>store.set(GKEY,G);
-const gPush=()=>{gHist.push(JSON.stringify(G));if(gHist.length>80)gHist.shift()};
-const ctr=o=>({x:o.x+o.w/2,y:o.y+o.h/2});
-const overl=(o,ign)=>G.items.some(p=>p.id!==ign&&o.x<p.x+p.w&&o.x+o.w>p.x&&o.y<p.y+p.h&&o.y+o.h>p.y);
-const iconSvg=t=>{const k=KIND[t],s=k.a?34/Math.max(k.w,k.h):34;return`<svg viewBox="0 0 ${k.w*s} ${k.h*s}" aria-hidden="true">${sprite(t,k.w,k.h,s,cores(),'+')}</svg>`};
-function palette(){const mk=t=>`<button class="piece${tool===t?' on':''}" data-t="${t}">${iconSvg(t)}${esc(KIND[t].n)}</button>`;
- $('palA').innerHTML=Object.keys(KIND).filter(isA).map(mk).join('');$('palD').innerHTML=Object.keys(KIND).filter(t=>!isA(t)).map(mk).join('');
- $('gSel').classList.toggle('on',tool==='sel');$('gCam').classList.toggle('on',tool==='cam');}
-let geom={};
-function drawG(){const s=$('gSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const u=Math.min(W/XM,H/YM),ox=(W-u*XM)/2,oy=(H-u*YM)/2;geom={u,ox,oy};
- const X=c=>ox+c*u,Y=r=>oy+(YM-r)*u;const cc=cores();
- let g=`<rect x="${ox}" y="${oy}" width="${XM*u}" height="${YM*u}" fill="#cfe8c3"/>`;
- for(let i=0;i<=XM;i++)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${oy}" y2="${oy+YM*u}" stroke="#fff" stroke-opacity=".7"/>`;
- for(let j=0;j<=YM;j++)g+=`<line x1="${ox}" x2="${ox+XM*u}" y1="${Y(j)}" y2="${Y(j)}" stroke="#fff" stroke-opacity=".7"/>`;
- G.paths.forEach(([a,b])=>{const A=G.items.find(o=>o.id===a),B=G.items.find(o=>o.id===b);if(!A||!B)return;const p=ctr(A),q=ctr(B);g+=`<line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="#e9dcc0" stroke-width="${u*.55}" stroke-linecap="round"/><line x1="${X(p.x)}" y1="${Y(p.y)}" x2="${X(q.x)}" y2="${Y(q.y)}" stroke="#c9b68e" stroke-width="1.5" stroke-dasharray="4 5"/>`});
- const ord=[...G.items].sort((a,b)=>(isA(b.t)?1:0)-(isA(a.t)?1:0));
- ord.forEach(o=>{const k=KIND[o.t];g+=`<g data-id="${o.id}" transform="translate(${X(o.x)},${Y(o.y+o.h)})" style="cursor:grab"><rect width="${o.w*u}" height="${o.h*u}" fill="transparent"/>`+sprite(o.t,o.w,o.h,u,cc,nm(o))+
-  (isA(o.t)&&!k.x?`<text x="${o.w*u/2}" y="${o.h*u-6}" text-anchor="middle" style="fill:#16181b;font-weight:700;font-size:${Math.max(11,Math.min(u*.42,o.w*u/Math.max(4,nm(o).length*.6)))}px;paint-order:stroke;stroke:#fff;stroke-width:3px">${esc(nm(o))}</text>`:'')+
-  (o.id===selId||o.id===camA?`<rect x="-3" y="-3" width="${o.w*u+6}" height="${o.h*u+6}" fill="none" stroke="${o.id===camA?'#c43d2b':'#e0a91b'}" stroke-width="3" rx="6"/>`:'')+`</g>`});
- s.innerHTML=g;panelG();}
-let dlT=null;const drawLater=()=>{clearTimeout(dlT);dlT=setTimeout(()=>{const a=document.activeElement&&document.activeElement.id;const pos=a==='gPNome'?$('gPNome').selectionStart:null;drawG();if(a==='gPNome'){const i=$('gPNome');i.focus();i.setSelectionRange(pos,pos)}},250)};
-function panelG(){const it=G.items,n=t=>it.filter(o=>o.t===t).length,ar=it.filter(o=>isA(o.t)),dec=it.length-ar.length;
- const vila=it.find(o=>o.t==='vila');const linked=(a,b)=>G.paths.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a));
- const outras=ar.filter(o=>o.t!=='vila');const tudoLigado=vila&&outras.length>0&&outras.every(o=>linked(vila.id,o.id));
- const ms=[[n('estadio')>0&&!!vila,'Coloque o Estádio e a Vila Olímpica'],[outras.length>=3,'Construa pelo menos 3 arenas além da Vila'],[!!tudoLigado,'Ligue a Vila Olímpica a todas as arenas com caminhos'],[n('pira')>0,'Acenda a pira olímpica'],[n('arvore')>=6,`Plante pelo menos 6 árvores (${n('arvore')}/6)`],[dec>=15,`Use pelo menos 15 decorações (${dec}/15)`]];
- const ok=ms.filter(m=>m[0]).length;
- $('gMis').innerHTML=ms.map(([v,t])=>`<li class="${v?'ok':''}"><span>${v?'✔':'○'}</span><span>${t}</span></li>`).join('');
- $('gMed').textContent=ok===6?'🥇 Parque completo!':`${ok} de 6 missões`;
- const area=ar.reduce((t,o)=>t+o.w*o.h*M*M,0),tot=XM*YM*M*M;
- const caminhos=G.paths.map(([a,b])=>{const A=it.find(o=>o.id===a),B=it.find(o=>o.id===b);return A&&B?Math.hypot(ctr(A).x-ctr(B).x,ctr(A).y-ctr(B).y)*M:0}).reduce((t,v)=>t+v,0);
- $('gNum').innerHTML=`<table><tbody><tr><td>Área do parque</td><td class="n">${f(XM*M)} m × ${f(YM*M)} m = ${f(tot)} m²</td></tr><tr><td>Área das arenas</td><td class="n">${f(area)} m² (${f(100*area/tot,1)}%)</td></tr><tr><td>Arenas</td><td class="n">${ar.length}</td></tr><tr><td>Decorações</td><td class="n">${dec}</td></tr><tr><td>Caminhos</td><td class="n">${G.paths.length} · ${f(caminhos,0)} m no total</td></tr></tbody></table>`;
- const o=it.find(p=>p.id===selId);
- if(!o){$('gInfo').innerHTML='<p class="note">Toque numa peça do parque para ver a posição e as medidas.</p>';return}
- const c=ctr(o),k=KIND[o.t];const lig=G.paths.filter(([a,b])=>a===o.id||b===o.id).map(([a,b])=>{const other=it.find(p=>p.id===(a===o.id?b:a));if(!other)return'';const d=Math.hypot(c.x-ctr(other).x,c.y-ctr(other).y)*M;return`<li>até ${esc(nm(other))}: ${f(d,1)} m</li>`}).join('');
- $('gInfo').innerHTML=`<p class="big" style="font-size:26px">${esc(nm(o))}</p><label style="display:block;margin-bottom:8px">Nome no mapa<input type="text" id="gPNome" maxlength="30" value="${esc(o.nome||'')}" placeholder="${esc(k.x?'Escreva o nome':k.n)}" style="width:100%"></label><div class="szr" style="margin-bottom:6px"><span style="min-width:112px">Largura</span><button data-sz="w-1" aria-label="Diminuir largura">−</button><b>${o.w}</b><button data-sz="w1" aria-label="Aumentar largura">+</button><span class="note">${f(o.w*M)} m</span></div><div class="szr" style="margin-bottom:8px"><span style="min-width:112px">Comprimento</span><button data-sz="h-1" aria-label="Diminuir comprimento">−</button><b>${o.h}</b><button data-sz="h1" aria-label="Aumentar comprimento">+</button><span class="note">${f(o.h*M)} m</span></div><table><tbody><tr><td>Centro no plano</td><td class="n">(${f(c.x,1)}; ${f(c.y,1)})</td></tr>${isA(o.t)?`<tr><td>Medidas</td><td class="n">${f(o.w*M)} m × ${f(o.h*M)} m</td></tr><tr><td>Área</td><td class="n">${f(o.w*o.h*M*M)} m²</td></tr><tr><td>Perímetro</td><td class="n">${f(2*(o.w+o.h)*M)} m</td></tr>`:''}</tbody></table>${lig?`<p class="note" style="margin:8px 0 2px">Caminhos:</p><ul class="plain">${lig}</ul>`:''}<div class="row"><button id="gRot">Girar</button><button id="gDel">Remover</button></div>`;
- $('gPNome').oninput=e=>{o.nome=e.target.value.slice(0,30);gSave();drawLater()};
- $('gInfo').querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const d=b.dataset.sz,dim=d[0],v=+d.slice(1);const t={...o};t[dim]=Math.max(1,Math.min(dim==='w'?XM:YM,t[dim]+v));if(t.x+t.w>XM)t.x=XM-t.w;if(t.y+t.h>YM)t.y=YM-t.h;if(t[dim]===o[dim])return;if(overl(t,o.id)){$('gMsg').textContent='Não há espaço para aumentar aqui: mova a peça antes.';return}gPush();Object.assign(o,t);gSave();drawG()});
- const r=$('gRot');if(r)r.onclick=()=>{const t={...o,w:o.h,h:o.w};if(t.x+t.w>XM)t.x=XM-t.w;if(t.y+t.h>YM)t.y=YM-t.h;if(overl(t,o.id)){$('gMsg').textContent='Não há espaço para girar aqui.';return}gPush();Object.assign(o,t);gSave();drawG()};
- $('gDel').onclick=()=>{gPush();G.items=G.items.filter(p=>p.id!==o.id);G.paths=G.paths.filter(([a,b])=>a!==o.id&&b!==o.id);selId=null;gSave();drawG()};}
-const cellAt=e=>{const r=$('gSvg').getBoundingClientRect(),{u,ox,oy}=geom;return{cx:(e.clientX-r.left-ox)/u,cy:YM-(e.clientY-r.top-oy)/u}};
-const itemAt=e=>{const g=e.target.closest&&e.target.closest('g[data-id]');return g?G.items.find(o=>o.id===+g.dataset.id):null};
-$('gSvg').addEventListener('pointerdown',e=>{if(!geom.u)return;const {cx,cy}=cellAt(e);if(cx<0||cy<0||cx>XM||cy>YM)return;const hit=itemAt(e);$('gMsg').textContent='';
- if(tool==='cam'){if(!hit)return;if(camA===null){camA=hit.id;drawG();return}if(camA!==hit.id&&!G.paths.some(([a,b])=>(a===camA&&b===hit.id)||(a===hit.id&&b===camA))){gPush();G.paths.push([camA,hit.id]);gSave()}camA=null;drawG();return}
- if(tool==='sel'){if(!hit){selId=null;drawG();return}selId=hit.id;drag={id:hit.id,dx:cx-hit.x,dy:cy-hit.y,moved:false,start:JSON.stringify(G)};$('gSvg').setPointerCapture(e.pointerId);drawG();return}
- const k=KIND[tool];const o={id:G.next,t:tool,x:Math.floor(cx-(k.w-1)/2),y:Math.floor(cy-(k.h-1)/2),w:k.w,h:k.h};o.x=Math.max(0,Math.min(XM-o.w,o.x));o.y=Math.max(0,Math.min(YM-o.h,o.y));
- if(overl(o)){$('gMsg').textContent='Esse lugar já está ocupado.';return}gPush();G.items.push(o);G.next++;selId=o.id;gSave();drawG();if(k.x){$('gMsg').textContent='Escreva o nome da peça no quadro “Peça selecionada”.';setTimeout(()=>{const i=$('gPNome');if(i)i.focus()},50)}});
-$('gSvg').addEventListener('pointermove',e=>{if(!drag)return;const o=G.items.find(p=>p.id===drag.id);if(!o)return;const {cx,cy}=cellAt(e);const t={...o,x:Math.round(cx-drag.dx),y:Math.round(cy-drag.dy)};t.x=Math.max(0,Math.min(XM-t.w,t.x));t.y=Math.max(0,Math.min(YM-t.h,t.y));if((t.x!==o.x||t.y!==o.y)&&!overl(t,o.id)){o.x=t.x;o.y=t.y;drag.moved=true;drawG()}});
-const endDrag=()=>{if(drag&&drag.moved){gHist.push(drag.start);gSave()}drag=null};
-$('gSvg').addEventListener('pointerup',endDrag);$('gSvg').addEventListener('pointercancel',endDrag);
-const setTool=t=>{tool=t;camA=null;palette();$('gMsg').textContent=t==='cam'?'Toque em duas peças para ligar com um caminho.':t==='sel'?'':'Toque na malha para colocar: '+KIND[t].n+'.'};
-$('palA').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
-$('palD').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
-$('gSel').onclick=()=>setTool('sel');$('gCam').onclick=()=>setTool('cam');
-$('gUndo').onclick=()=>{if(!gHist.length)return;G=JSON.parse(gHist.pop());selId=null;gSave();drawG()};
-$('gClr').onclick=()=>{gPush();G={pais:G.pais,cores:G.cores,nome:G.nome,items:[],paths:[],next:1};selId=null;gSave();drawG();$('gMsg').textContent='Parque limpo. Use Desfazer para voltar.'};
-const syncPais=()=>{$('gPais').value=G.pais||'';const c=cores();$('gC1').value=c[0];$('gC2').value=c[1]};
-$('gPais').oninput=()=>{G.pais=$('gPais').value.slice(0,30);if(FLAG[G.pais.trim()]){G.cores=FLAG[G.pais.trim()].slice();$('gC1').value=G.cores[0];$('gC2').value=G.cores[1]}gSave();palette();drawG()};
-$('gC1').oninput=$('gC2').oninput=()=>{G.cores=[$('gC1').value,$('gC2').value];gSave();palette();drawG()};
-$('gNome').oninput=()=>{G.nome=$('gNome').value;$('gTitle').textContent=G.nome||'Monte o Parque Olímpico';gSave()};
-$('gCopy').onclick=async()=>{const it=G.items;let t=`${G.nome||'Parque Olímpico'} – ${G.pais||'país sem nome'} (cada quadradinho = 10 m)\n\nArenas:\n`+it.filter(o=>isA(o.t)).map(o=>{const c=ctr(o);return`- ${nm(o)}: centro (${f(c.x,1)}; ${f(c.y,1)}), ${f(o.w*M)} m × ${f(o.h*M)} m = ${f(o.w*o.h*M*M)} m²`}).join('\n');
- const cnt={};it.filter(o=>!isA(o.t)).forEach(o=>cnt[nm(o)]=(cnt[nm(o)]||0)+1);t+='\n\nDecorações: '+(Object.entries(cnt).map(([k,v])=>`${v} ${k}`).join(', ')||'nenhuma');
- t+='\n\nCaminhos:\n'+G.paths.map(([a,b])=>{const A=it.find(o=>o.id===a),B=it.find(o=>o.id===b);if(!A||!B)return'';return`- ${nm(A)} – ${nm(B)}: ${f(Math.hypot(ctr(A).x-ctr(B).x,ctr(A).y-ctr(B).y)*M,1)} m`}).filter(Boolean).join('\n');
- t+='\n\nCódigo do parque (cole na Central para abrir):\n'+gCode();try{await navigator.clipboard.writeText(t);$('gMsg').textContent='Resumo copiado, com o código do parque no final.'}catch(e){$('gMsg').textContent='Não foi possível copiar neste navegador.'}};
-
-const b64e=str=>{const by=new TextEncoder().encode(str);let bin='';by.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)};
-const b64d=b=>{const bin=atob(b);const by=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(by)};
-const gCode=()=>'PARQUE1:'+b64e(JSON.stringify({p:G.pais||'',c:cores(),n:G.nome||'',i:G.items.map(o=>[o.t,o.x,o.y,o.w,o.h,o.nome||'',o.id]),k:G.paths}));
-function parseCode(txt){const m=String(txt).replace(/\s+/g,'').match(/PARQUE1:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const d=JSON.parse(b64d(m[1]));
- const hex=v=>/^#[0-9a-fA-F]{6}$/.test(v)?v:null;const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
- const items=[],ids=new Set();(Array.isArray(d.i)?d.i:[]).slice(0,400).forEach(a=>{if(!Array.isArray(a)||!KIND[a[0]])return;const [t,x,y,w,h,nome,id]=a;const o={id:Number.isInteger(id)?id:items.length+1,t,x:+x|0,y:+y|0,w:Math.max(1,Math.min(XM,+w|0)),h:Math.max(1,Math.min(YM,+h|0))};o.x=Math.max(0,Math.min(XM-o.w,o.x));o.y=Math.max(0,Math.min(YM-o.h,o.y));if(str(nome,30))o.nome=str(nome,30);if(ids.has(o.id))return;ids.add(o.id);items.push(o)});
- const paths=(Array.isArray(d.k)?d.k:[]).filter(q=>Array.isArray(q)&&ids.has(q[0])&&ids.has(q[1])).map(q=>[q[0],q[1]]).slice(0,400);
- const cc=Array.isArray(d.c)&&hex(d.c[0])&&hex(d.c[1])?[d.c[0],d.c[1]]:FLAG.Brasil.slice();
- return{pais:str(d.p,30),cores:cc,nome:str(d.n,40),items,paths,next:Math.max(0,...items.map(o=>o.id))+1}}
-$('gCode').onclick=async()=>{try{await navigator.clipboard.writeText(gCode());$('gMsg').textContent='Código copiado. Guarde-o (por exemplo, mande para o professor) e cole no computador da apresentação.'}catch(e){$('gIn').value=gCode();$('gMsg').textContent='Não foi possível copiar sozinho: o código está na caixa “Abrir um parque pelo código”. Selecione e copie.'}};
-$('gLoad').onclick=()=>{try{const n=parseCode($('gIn').value);gPush();G=n;selId=null;camA=null;gSave();$('gNome').value=G.nome;$('gTitle').textContent=G.nome||'Monte o Parque Olímpico';syncPais();palette();drawG();$('gLMsg').textContent='Parque aberto'+(G.nome?': '+G.nome:'')+'.'}catch(e){$('gLMsg').textContent='Código inválido. Confira se copiou o código inteiro, começando com PARQUE1:'}};
-draws.parque=drawG;
-const roG=new ResizeObserver(drawG);roG.observe($('gSvg'));
-$('gNome').value=G.nome||'';if(G.nome)$('gTitle').textContent=G.nome;syncPais();palette();
 
 route();
 }
