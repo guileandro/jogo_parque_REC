@@ -5,68 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Central Olímpica</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday classroom tool, lively but clear for projection
    IDEA a stadium scoreboard and an athletics track: tartan red bands, white lane lines, gold for results
    PICTURE each tab's live graphic (record chart, target, throw, park map, big clock) fills the first screen
    COLOUR white ground, tartan red #c43d2b dominant, field green #1f7a4d support, gold #e0a91b accent
-   TYPE Barlow Condensed (stadium signage) + Barlow
+   TYPE Barlow Condensed (stadium signage) + Montserrat
    LAYOUT red band with title and tabs; graphic left two-thirds, controls and readings right; stacks under 860px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181b,#eef0f2);--soft:light-dark(#5b6168,#a9b0b7);--line:light-dark(#dfe2e6,#2c3136);--panel:light-dark(#f6f7f8,#1a1d20);--red:#c43d2b;--red2:light-dark(#a8301f,#e0553f);--green:light-dark(#1f7a4d,#3fae78);--gold:#e0a91b;--blue:light-dark(#2563a8,#5d9ae0)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#14213d,#eef0f2);--soft:light-dark(#5b6168,#a9b0b7);--line:light-dark(#dfe2e6,#2c3136);--panel:light-dark(#f6f7f8,#1a1d20);--red:#c0442f;--red2:light-dark(#a8301f,#e0553f);--green:light-dark(#1f7a4d,#3fae78);--gold:#e0a526;--blue:light-dark(#2563a8,#5d9ae0);--navy:#14213d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 0;position:relative;overflow:hidden}
-.top svg.lanes{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
-.top h1{font-size:clamp(32px,5vw,46px);position:relative}
-.top p{margin:4px 0 14px;max-width:62ch;position:relative;color:#fde9e4}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Montserrat,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;text-transform:uppercase;margin:0}
+.top{background:var(--bg);color:var(--ink);padding:18px max(4vw,16px) 0;position:relative;overflow:hidden;border-bottom:8px solid transparent;border-image:linear-gradient(90deg,#0081c8 0 20%,#fcb131 20% 40%,#1e1e1e 40% 60%,#00a651 60% 80%,#ee334e 80%) 1}
+.top svg.track{position:absolute;right:0;top:0;height:100%;width:min(46vw,560px);pointer-events:none}
+.brand{display:flex;gap:22px;align-items:center;position:relative;margin-bottom:14px}
+.bib{flex:none;width:92px;height:104px;background:#fff;border:3px solid var(--navy);border-radius:7px;transform:rotate(-4deg);display:flex;flex-direction:column;align-items:center;overflow:hidden;box-shadow:0 3px 0 rgba(20,33,61,.15);position:relative}
+.bib b{width:100%;background:var(--gold);color:var(--navy);font:700 12px Montserrat,sans-serif;letter-spacing:.08em;text-align:center;padding:4px 0}
+.bib span{font:400 50px/1.15 Anton,sans-serif;color:var(--navy)}
+.bib i{position:absolute;width:7px;height:7px;border-radius:50%;background:#bbb}
+.kick{font:700 13px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0}
+.top h1{font-size:clamp(36px,6vw,64px);color:var(--ink)}
+.top p.sub{margin:2px 0 0;max-width:62ch;color:var(--soft);font-weight:500}
 nav{display:flex;gap:6px;overflow-x:auto;position:relative;padding-bottom:0}
-nav a{flex:none;color:#fff;text-decoration:none;font:600 17px "Barlow Condensed",sans-serif;padding:10px 16px;border-radius:10px 10px 0 0;background:rgba(0,0,0,.18)}
-nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a{flex:none;color:#fff;text-decoration:none;font:400 17px Anton,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:9px 16px;border-radius:8px 8px 0 0;background:var(--navy)}
+nav a[aria-current=page]{background:var(--red);color:#fff}
+nav a.ext{background:var(--gold);color:var(--navy)}
+@media(max-width:760px){.top svg.track{display:none}.bib{width:66px;height:76px}.bib span{font-size:34px}.bib b{font-size:9px}.brand{gap:14px}.kick{font-size:11px}}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{padding:22px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
 section.view{display:none}section.view.on{display:block}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
-.head h2{font-size:clamp(28px,3.6vw,38px)}
+.head h2{font-size:clamp(28px,3.6vw,40px);display:flex;align-items:stretch;gap:12px;border-bottom:4px solid var(--red);padding-bottom:4px}
+.lane{flex:none;background:var(--navy);color:var(--gold);font:400 .62em/1 Anton,sans-serif;padding:.28em .4em;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:2.3em}
+.lane small{font:700 10px Montserrat,sans-serif;color:#fff;letter-spacing:.08em}
 .head p{margin:0;color:var(--soft);max-width:70ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h3{font-size:22px;margin-bottom:8px}
+.card h3{font-size:21px;margin-bottom:8px;color:var(--red);border-left:6px solid var(--gold);padding-left:8px}
 .fig{position:relative;min-height:380px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fig.sq{aspect-ratio:1/1;min-height:0;max-height:640px}
-svg text{font-family:Barlow,sans-serif;font-size:13px;fill:var(--soft)}
-.big{font:700 clamp(28px,3.4vw,40px)/1 "Barlow Condensed",sans-serif;color:var(--ink)}
-.eq{font:600 20px/1.3 Barlow,sans-serif;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-wrap:anywhere}
+svg text{font-family:Montserrat,sans-serif;font-size:13px;fill:var(--soft)}
+.big{font:400 clamp(28px,3.4vw,40px)/1 Anton,sans-serif;color:var(--ink)}
+.eq{font:600 20px/1.3 Montserrat,sans-serif;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-wrap:anywhere}
 .eq.b{border-left-color:var(--blue)}.eq.g{border-left-color:var(--green)}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.chk input{width:22px;height:22px;margin:2px 0 0;flex:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button,.btn{font:600 16px Montserrat,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:hover{filter:brightness(.96)}
 label{font-weight:500}
-input[type=number],input[type=text],select{font:16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
+input[type=number],input[type=text],select{font:16px Montserrat,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:7.5em}
 input[type=text]{width:12em}
 select{width:auto;max-width:100%}
 [hidden]{display:none!important}
 input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:6px 0}
-.sl output{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap}
+.sl output{font:400 18px Anton,sans-serif;white-space:nowrap}
 .sl input{grid-column:1/-1}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--soft)}
+thead th{background:var(--navy);color:#fff}
 td.n,th.n{text-align:right;white-space:nowrap;}
 .card td.n{white-space:normal}
 td.n,th.n{font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .note{font-size:14px;color:var(--soft)}
-.tag{display:inline-block;font:600 14px Barlow;padding:2px 10px;border-radius:999px;background:var(--gold);color:#16181b}
+.tag{display:inline-block;font:600 14px Montserrat;padding:2px 10px;border-radius:999px;background:var(--gold);color:#16181b}
 .tag.r{background:var(--red);color:#fff}.tag.gr{background:var(--green);color:#fff}
 ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
 .ask{border-left:6px solid var(--gold);padding:8px 12px;background:var(--bg);border-radius:8px;margin-top:10px}
@@ -91,22 +102,26 @@ input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line
 </head>
 <body>
 <header class="top">
-<svg class="lanes" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><path d="M-50 40 H1250"/><path d="M-50 80 H1250"/><path d="M-50 120 H1250"/><path d="M-50 160 H1250"/></g><g fill="#fff"><rect x="980" y="40" width="12" height="40"/><rect x="1010" y="80" width="12" height="40"/><rect x="1040" y="120" width="12" height="40"/></g></svg>
+<svg class="track" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g transform="translate(640 470)"><ellipse rx="560" ry="440" fill="#c0442f"/><ellipse rx="330" ry="260" fill="var(--bg)"/><g fill="none" stroke="#fff" stroke-width="2.5"><ellipse rx="358" ry="282"/><ellipse rx="386" ry="304"/><ellipse rx="414" ry="326"/><ellipse rx="442" ry="348"/><ellipse rx="470" ry="370"/><ellipse rx="498" ry="392"/><ellipse rx="526" ry="414"/></g></g></svg>
+<div class="brand">
+<div class="bib" aria-hidden="true"><b>REC 2026</b><span>3º</span><i style="left:8px;top:32px"></i><i style="right:8px;top:32px"></i><i style="left:8px;bottom:8px"></i><i style="right:8px;bottom:8px"></i></div>
+<div><p class="kick">Festival Olímpico dos Países-Sede · Reconstrução Final · Matemática 3º ano</p>
 <h1>Central Olímpica</h1>
-<p>Laboratórios dos estudos de caso do Festival Olímpico dos Países-Sede. O parque é montado no jogo Parque Olímpico.</p>
+<p class="sub">Laboratórios dos estudos de caso. O parque é montado no jogo Parque Olímpico.</p></div>
+</div>
 <nav id="nav">
 <a href="#medalhas">Medalhas</a>
 <a href="#pista">Pista e piscina</a>
 <a href="#reta">Reta dos recordes</a>
 <a href="#alvo">Alvo olímpico</a>
-<a href="https://guileandro.github.io/jogo_parque_REC/" target="_blank" rel="noopener">Jogo Parque Olímpico ↗</a>
+<a class="ext" href="https://guileandro.github.io/jogo_parque_REC/" target="_blank" rel="noopener">Jogo Parque Olímpico ↗</a>
 </nav>
 </header>
 <main>
 
 <!-- ======================= RETA ======================= -->
 <section class="view" id="v-reta">
-<div class="head"><h2>Reta dos recordes – 100 m masculino</h2><p>Clique em dois recordes para traçar a reta. Escolha a Reta A ou a Reta B para comparar dois trechos. x = anos depois de 1968.</p></div>
+<div class="head"><h2><span class="lane"><small>CASO</small>4A</span><span>Reta dos recordes – 100 m masculino</span></h2><p>Clique em dois recordes para traçar a reta. Escolha a Reta A ou a Reta B para comparar dois trechos. x = anos depois de 1968.</p></div>
 <div class="grid">
 <div><div class="fig" id="rFig"><svg id="rSvg" role="img" aria-label="Gráfico dos recordes mundiais dos 100 m de 1968 a 2009"></svg></div>
 <p class="note">Fonte: World Athletics – progressão do recorde mundial (cronometragem eletrônica). Ficha de Dados 4.</p></div>
@@ -122,7 +137,7 @@ input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line
 
 <!-- ======================= ALVO ======================= -->
 <section class="view" id="v-alvo">
-<div class="head"><h2>Alvo olímpico – tiro com arco</h2><p>Clique no alvo para lançar uma flecha ou digite as coordenadas (em cm, com o centro na origem). A pontuação depende só da distância até o centro: cada zona tem 6,1 cm de largura.</p></div>
+<div class="head"><h2><span class="lane"><small>CASO</small>4B</span><span>Alvo olímpico – tiro com arco</span></h2><p>Clique no alvo para lançar uma flecha ou digite as coordenadas (em cm, com o centro na origem). A pontuação depende só da distância até o centro: cada zona tem 6,1 cm de largura.</p></div>
 <div class="grid">
 <div><div class="fig sq" id="aFig"><svg id="aSvg" viewBox="-66 -66 132 132" role="img" aria-label="Alvo de 122 cm com 10 zonas"></svg></div>
 <p class="note">Alvo de 122 cm usado a 70 m (World Archery). Linha entre duas zonas vale a pontuação maior.</p></div>
@@ -140,7 +155,7 @@ input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line
 
 <!-- ======================= MEDALHAS ======================= -->
 <section class="view" id="v-medalhas">
-<div class="head"><h2>Laboratório de medalhas</h2><p>Escolha a variável do Brasil e compare as medidas. Depois crie o seu critério de ranking e veja quem sobe e quem desce em relação ao quadro oficial.</p></div>
+<div class="head"><h2><span class="lane"><small>CASO</small>1</span><span>Laboratório de medalhas</span></h2><p>Escolha a variável do Brasil e compare as medidas. Depois crie o seu critério de ranking e veja quem sobe e quem desce em relação ao quadro oficial.</p></div>
 <div class="grid">
 <div>
 <div class="row"><label>Variável <select id="mVar"><option value="4">Total de medalhas</option><option value="1">Ouro</option><option value="2">Prata</option><option value="3">Bronze</option></select></label></div>
@@ -161,7 +176,7 @@ input[type=color]{width:44px;height:40px;padding:2px;border:1px solid var(--line
 
 <!-- ======================= PISTA ======================= -->
 <section class="view" id="v-pista">
-<div class="head"><h2>Pista e piscina – medidas olímpicas</h2><p>Escolha a raia e veja quanto cada atleta corre numa volta. Ajuste a piscina para calcular volume, revestimento e tempo para enchê-la.</p></div>
+<div class="head"><h2><span class="lane"><small>CASO</small>3</span><span>Pista e piscina – medidas olímpicas</span></h2><p>Escolha a raia e veja quanto cada atleta corre numa volta. Ajuste a piscina para calcular volume, revestimento e tempo para enchê-la.</p></div>
 <div class="grid">
 <div><div class="fig" id="kFig" style="min-height:330px"><svg id="kSvg" role="img" aria-label="Pista de atletismo com 8 raias"></svg></div>
 <p class="note">Pista padrão de 400 m (World Athletics): retas de 84,39 m, raio interno 36,5 m, raias de 1,22 m. Linha de medição a 0,30 m na raia 1 e 0,20 m nas demais.</p></div>
@@ -225,7 +240,7 @@ const lap=n=>{const r=n===1?36.8:36.5+1.22*(n-1)+0.2;return{r,curva:Math.PI*r*2,
 function drawPista(){const s=$('kSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=+$('kR').value;$('kRo').textContent=n;
  const totalW=176.91,totalH=92.5,sc=Math.min((W-24)/totalW,(H-24)/totalH),cx=W/2,cy=H/2,R0=36.5*sc,hs=84.39*sc/2;
  const ring=(r)=>`M${cx-hs} ${cy-r} H${cx+hs} A${r} ${r} 0 0 1 ${cx+hs} ${cy+r} H${cx-hs} A${r} ${r} 0 0 1 ${cx-hs} ${cy-r} Z`;
- let g=`<path d="${ring(R0+8*1.22*sc)}" fill="#c43d2b"/><path d="${ring(R0)}" fill="color-mix(in srgb,var(--green) 70%,#fff)"/>`;
+ let g=`<path d="${ring(R0+8*1.22*sc)}" fill="#c0442f"/><path d="${ring(R0)}" fill="color-mix(in srgb,var(--green) 70%,#fff)"/>`;
  for(let i=0;i<=8;i++)g+=`<path d="${ring(R0+i*1.22*sc)}" fill="none" stroke="#fff" stroke-width="${i===0||i===8?1.6:1}" opacity=".85"/>`;
  const rr=R0+(n-0.5)*1.22*sc;g+=`<path d="${ring(rr)}" fill="none" stroke="var(--gold)" stroke-width="${Math.max(3,1.22*sc*.7)}"/>`;
  g+=`<line x1="${cx+hs}" x2="${cx+hs}" y1="${cy+R0}" y2="${cy+R0+8*1.22*sc}" stroke="#fff" stroke-width="3"/>`;
